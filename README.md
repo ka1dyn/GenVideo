@@ -1,54 +1,26 @@
-# Remotion video
+# GenVideo
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Vox 스타일 종이 컷아웃 스톱모션 해설 영상을 Remotion과 Claude Code 멀티 에이전트로 만드는 파이프라인입니다.
 
-Welcome to your Remotion project!
+- 영상 하나 = 브랜치 하나 (`episode/<id>`). `main`에는 공통 코드, 스크립트, 문서만 둡니다.
+- 레거시(Gemini 기반 다중 프로젝트) 상태는 `legacy/gemini-v1` 태그에 있습니다.
 
-## Commands
+## 현재 상태
+1단계(폴더 구조와 기반 코드 뼈대) 완료. 스크립트(`scripts/`), 문서(`docs/`), 프롬프트(`prompts/`)는 아직 자리만 있습니다.
 
-**Install Dependencies**
-
-```console
-npm i
+```bash
+npm install
+npm run dev         # Studio: main에서는 엔진 확인 화면(NO EPISODE)
+npm run typecheck
 ```
 
-**Start Preview**
-
-```console
-npm run dev
+## 흐름 (예정)
+```
+scripts/new-episode.sh <id> → script.md 작성 → npm run prep → npm run tts → npm run subs
+→ 리더가 brief 작성 → section-builder × 섹션 수 → npm run render
 ```
 
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+## 라이선스 메모
+- `public/fonts`: Pretendard, Bebas Neue, Anton, Special Elite (SIL Open Font License)
+- `public/tex`: `scripts/make_textures.py`로 생성
+- Remotion: 개인과 3인 이하 조직은 무료, 그 이상은 Company License 필요

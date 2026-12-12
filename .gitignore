@@ -2,9 +2,15 @@ node_modules
 dist
 .DS_Store
 .env
-
-# Ignore the output video from Git but not videos you import into src/.
-out
-whisper.cpp/
-
 __pycache__/
+
+# 렌더 결과, 캐시
+out/
+build/
+.cache/
+
+# 섹션 wav를 이어 붙인 결과 (npm run subs로 다시 생성)
+public/narration.wav
+
+# 로컬 전용 도구
+whisper.cpp/

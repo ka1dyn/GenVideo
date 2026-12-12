@@ -1,42 +1,29 @@
 {
-  "name": "GenVideo",
-  "version": "1.0.0",
-  "description": "My Remotion video",
-  "repository": {},
-  "license": "UNLICENSED",
+  "name": "genvideo",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@remotion/captions": "^4.0.441",
-    "@remotion/cli": "4.0.441",
-    "@remotion/install-whisper-cpp": "^4.0.441",
-    "@remotion/media": "^4.0.441",
-    "@remotion/tailwind-v4": "4.0.441",
-    "@remotion/transitions": "^4.0.441",
-    "geist": "^1.7.0",
-    "mediabunny": "^1.40.1",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "remotion": "4.0.441",
-    "tailwindcss": "4.0.0",
-    "tsx": "^4.21.0"
-  },
-  "devDependencies": {
-    "@remotion/eslint-config-flat": "4.0.441",
-    "@types/react": "19.2.7",
-    "@types/web": "0.0.166",
-    "eslint": "9.19.0",
-    "prettier": "3.8.1",
-    "typescript": "5.9.3"
-  },
+  "description": "Vox-style paper cut-out stop-motion explainer pipeline (Remotion + Claude Code)",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "remotion studio",
-    "build": "remotion bundle",
-    "upgrade": "remotion upgrade",
-    "lint": "eslint src ; tsc",
-    "extract": "tsx scripts/scaffold-project.ts extract",
-    "scaffold": "tsx scripts/scaffold-project.ts process"
+    "typecheck": "tsc --noEmit -p .",
+    "prep": "python3 scripts/prep.py",
+    "tts": "python3 scripts/tts.py",
+    "subs": "python3 scripts/subs.py",
+    "stills": "node scripts/stills.mjs",
+    "render": "bash scripts/render.sh"
   },
-  "sideEffects": [
-    "*.css"
-  ]
+  "dependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "prettier": "3.8.1",
+    "typescript": "5.8.3"
+  }
 }
