@@ -2,6 +2,7 @@
 name: artist
 description: Draws paper cut-out art (objects, props, places, extra characters) as reusable Remotion components with a review sheet, on order from a section-builder or the leader. Holds the channel's paper-craft drawing rules. Use one per order.
 model: opus
+effort: high
 tools: Read, Write, Edit, Bash, Glob, Grep
 permissionMode: acceptEdits
 color: orange

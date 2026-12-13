@@ -39,7 +39,7 @@ color: blue
    - 결과로 받은 시트를 직접 보고 장면에 맞는지 판단한다.
    - 고칠 것은 결과 끝의 agent id로 같은 artist에 `SendMessage`. 새로 띄우지 않는다.
 3. **장면마다** (주문을 기다리지 않는 장면부터):
-   1. 스토리보드 '장면 계획'에 몇 줄 쓴다: 배경과 카메라, 시간순 동작, 확인할 순간.
+   1. 스토리보드 '장면 계획'에 1~3줄 쓴다: 무엇이 어떤 순서로 일어나는지, 앞 장면과 어떻게 이어지는지, 확인할 순간.
    2. `src/sections/<sec>/SceneNN.tsx`를 쓰고 `index.ts`의 `SCENES`에 넣는다. 처음 쓸 때는 임시 `Scene01`을 바꾼다.
    3. `npm run check -- <sec>`: 오류가 0이 될 때까지 고친다.
    4. `npm run stills -- <sec> --sheet <확인할 순간들>`로 직접 보고 고친다. 다음을 본다.
@@ -59,9 +59,9 @@ color: blue
 ## 만드는 법
 - 시작점은 `src/sections/_template/Scene01.tsx`다. 장면 하나는 `<Stage>` 하나로 전체를 감싼다.
 - 시간은 `useT()`의 `t`(섹션 기준 초)를 쓴다. 엔진 도구는 `npm run lib -- --engine`으로 본다.
-  - 등장: `drop`, `pop`
-  - 움직임: `kf`, `tw`, `prog`, `on`
+  - 움직임: `kf`, `tw`, `prog`, `on`, `drop`, `pop`, `walk`, `arc`
   - 조각: `Cut`, 붙임: `Tape`, `PushPin`
   - 마커 표시: `Stroke`, `markerLoop`
-- 섹션 처음 0.4초는 섹션 전환으로 종이가 밀려 들어오는 중이다. 장면 사이에 종이를 갈아 끼우려면 `SceneDef`에 `enter: 'slide'`를 준다.
+- 섹션 처음 0.4초는 섹션 전환으로 종이가 밀려 들어오는 중이다.
+- 장면 사이를 잇는 방법은 자유다. 종이를 갈아 끼우려면 `SceneDef`에 `enter: 'slide'`를 준다. 이어지게 하려면 다음 장면이 앞 장면의 마지막 모습(같은 물건, 같은 자리)에서 시작하거나, 한 장면 안에서 카메라로 여러 생각을 옮겨 다닌다.
 - 장면이 많아지면 섹션 안에서만 쓰는 부품은 `src/sections/<sec>/` 안에 따로 파일로 둔다.
