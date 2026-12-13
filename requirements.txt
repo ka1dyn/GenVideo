@@ -1,0 +1,5 @@
+# 파이프라인 스크립트용 (TTS 서버 환경 qwen3-tts와 별개)
+gradio_client==2.4.0
+hangulize==0.0.9
+numpy
+soundfile

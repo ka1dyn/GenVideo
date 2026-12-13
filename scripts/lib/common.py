@@ -1,0 +1,100 @@
+"""공통: 경로, 설정, 섹션 분할, 리포트."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def sha(data) -> str:
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    return hashlib.sha1(data).hexdigest()[:12]
+
+
+def file_sha(path: Path) -> str | None:
+    return sha(path.read_bytes()) if path.exists() else None
+
+
+def base_args(desc: str) -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=desc)
+    ap.add_argument('--root', default=str(REPO), help='에피소드 루트 (기본: 저장소 루트). script.md, production/, pronunciation.tsv 위치')
+    return ap
+
+
+def load_config() -> dict:
+    return json.loads((REPO / 'pipeline.json').read_text(encoding='utf-8'))
+
+
+# ---------------------------------------------------------------- sections
+
+SEP = re.compile(r'^\s*---\s*(\d+(?:\.\d+)?)?\s*$')
+
+
+def section_ids(n: int) -> list[str]:
+    if n == 1:
+        return ['intro']
+    return ['intro'] + [f'body{i}' for i in range(1, n - 1)] + ['outro']
+
+
+def parse_script(text: str) -> list[dict]:
+    """`---` 줄로 섹션을 나눈다. `--- 1.5`는 그 경계 앞 간격(초)을 지정한다."""
+    chunks, gaps, cur = [], [None], []
+    for line in text.splitlines():
+        m = SEP.match(line)
+        if m:
+            chunks.append('\n'.join(cur).strip())
+            gaps.append(float(m.group(1)) if m.group(1) else None)
+            cur = []
+        else:
+            cur.append(line)
+    chunks.append('\n'.join(cur).strip())
+    pairs = [(c, g) for c, g in zip(chunks, gaps) if c]
+    ids = section_ids(len(pairs))
+    return [{'id': i, 'text': c, 'gap_before': g} for i, (c, g) in zip(ids, pairs)]
+
+
+class Episode:
+    def __init__(self, root: str):
+        self.root = Path(root).resolve()
+        self.script = self.root / 'script.md'
+        self.prod = self.root / 'production'
+        self.dictionary = self.root / 'pronunciation.tsv'
+
+    def narration(self, sid: str) -> Path:
+        return self.prod / sid / 'narration'
+
+    def sections(self) -> list[dict]:
+        path = self.prod / 'sections.json'
+        if not path.exists():
+            raise SystemExit('production/sections.json이 없습니다. 먼저 npm run prep')
+        return json.loads(path.read_text(encoding='utf-8'))
+
+    def rel(self, p: Path) -> str:
+        return str(p.relative_to(self.root))
+
+
+# ---------------------------------------------------------------- report
+
+def update_report(ep: Episode, step: str, lines: list[str]):
+    """production/report.md에서 `## <step>` 블록만 교체한다."""
+    path = ep.prod / 'report.md'
+    order = ['prep', 'tts', 'subs']
+    blocks: dict[str, str] = {}
+    if path.exists():
+        cur = None
+        for line in path.read_text(encoding='utf-8').splitlines():
+            m = re.match(r'^## (\w+)', line)
+            if m:
+                cur = m.group(1)
+                blocks[cur] = ''
+            elif cur:
+                blocks[cur] += line + '\n'
+    blocks[step] = '\n'.join(lines).strip() + '\n\n'
+    out = ['# 파이프라인 리포트 (자동 생성)\n']
+    for k in order + [k for k in blocks if k not in order]:
+        if k in blocks:
+            out.append(f'## {k}\n{blocks[k]}')
+    path.write_text('\n'.join(out), encoding='utf-8')

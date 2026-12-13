@@ -2,8 +2,8 @@
 import re
 from hangulize import hangulize
 
-# Initialize models
-print("로딩: 텍스트 전처리 모듈 초기화 완료...")
+# 단어 단위 발음은 pronunciation.tsv(scripts/lib/dictionary.py)가 먼저 처리한다.
+# 이 모듈은 숫자, 통화 기호, 사전에 없는 영어(대문자 약어는 한 글자씩, 나머지는 hangulize)를 맡는다.
 
 # 만 단위 자릿수
 tenThousandPos = 4
@@ -124,21 +124,7 @@ def CSign2txt(csign):
     return currency_symbols.get(csign, "")
 
 def eng2txt(text):
-    # 특수 대문자 약어는 한글 발음으로 직접 매핑
-    acronyms = {
-        "AI": "에이아이",
-        "GPT": "지피티",
-        "IP": "아이피",
-        "GPS": "지피에스",
-        "USA": "유에스에이",
-        "GEMINI": "제미나이",
-        "ANTHROPIC": "앤트로픽",
-        "MYTHOS": "미토스",
-        "OPUS": "오푸스",
-    }
-    if text.upper() in acronyms:
-        return acronyms[text.upper()]
-
+    # 약어·고유명사 사전은 pronunciation.tsv로 옮겼다.
     # 전부 대문자인 경우 스펠링대로 읽기 (예: CIA -> 씨아이에이)
     if text.isupper():
         spelling_map = {

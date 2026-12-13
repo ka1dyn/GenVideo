@@ -14,3 +14,10 @@ public/narration.wav
 
 # 로컬 전용 도구
 whisper.cpp/
+.venv/
+
+# TTS 원본(가드 포함): 로컬 디버그용
+production/*/narration/raw.wav
+
+# TTS 서버가 매번 덮어쓰는 임시 파일
+tts/temp_audio.wav

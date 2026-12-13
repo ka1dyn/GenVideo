@@ -1,0 +1,32 @@
+{
+  "tts": {
+    "url": "http://localhost:8000",
+    "api": "/generate_audio",
+    "language": "Korean",
+    "guard_words": [
+      "보이스",
+      "가드",
+      "보이스가드"
+    ],
+    "wrap": "... {text} ...",
+    "retries": 2
+  },
+  "trim": {
+    "pre_roll": 0.03,
+    "post_roll": 0.08,
+    "fade": 0.01
+  },
+  "whisper": {
+    "dir": "whisper.cpp",
+    "model": "ggml-large-v3.bin",
+    "language": "ko"
+  },
+  "padding": {
+    "lead_in": 0.5,
+    "gap": 1.0,
+    "tail": 1.5
+  },
+  "subtitles": {
+    "max_chars": 24
+  }
+}
