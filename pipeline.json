@@ -22,7 +22,7 @@
     "language": "ko"
   },
   "padding": {
-    "lead_in": 0.5,
+    "lead_in": 1.2,
     "gap": 1.0,
     "tail": 1.5
   },
