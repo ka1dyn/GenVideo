@@ -1,8 +1,6 @@
-/**
- * 채널 디자인 토큰 (main 소유).
- * 3-A 테스트용 팔레트다. 4단계에서 실제 영상을 만들어 보고 다시 정한다.
- * 장면·소품·캐릭터의 색은 모두 여기서 가져온다 (hex를 직접 쓰지 않는다).
- */
+// 채널 디자인 토큰 (main 소유). 아직 테스트용 팔레트다. 실제 영상을 만들어 보며 다시 정한다.
+
+/** 채널 색. 장면, 소품, 캐릭터의 색은 모두 여기서 고른다 (hex를 직접 쓰지 않는다) */
 export const C = {
   // 종이와 바탕
   cream: '#f1e8d6',
@@ -18,7 +16,7 @@ export const C = {
   gray: '#9a9ca2',
   grayLight: '#cfcdc6',
   night: '#08080a',
-  // 강조색. 역할: 빨강 = 경고·주석, 노랑 = 강조·빛, 파랑 = 기술·차분, 초록 = 승인·자연
+  // 강조색 (뜻은 장면이 정한다)
   red: '#e2432f',
   redDark: '#b2321f',
   orange: '#ee8a35',
@@ -51,7 +49,7 @@ export const C = {
 } as const;
 export type ColorToken = keyof typeof C;
 
-/** 종이 조각이 책상에서 떠 있는 높이 (<Cut z>) */
+/** 종이 조각이 바닥에서 떠 있는 높이 (<Cut z>) */
 export const Z = {none: 0, glued: 1, resting: 2, lifted: 3, held: 4} as const;
 
 /** 포즈마다의 흔들림 (<Cut j>) */
@@ -74,12 +72,12 @@ export const LAYOUT = {
   tag: {x: 0, y: 0, w: 720, h: 150},
 } as const;
 
-/** 화면에 쓰는 폰트 (public/fonts, engine/fonts.ts에서 로드) */
+/** 화면에 쓰는 글꼴. 한글은 subtitle만 된다. 나머지는 영문과 숫자 전용 (label 좁고 긴 글자, stamp 굵은 글자, typewriter 타자기 글자) */
 export const FONTS = {subtitle: 'Pretendard', label: 'BebasNeue', stamp: 'Anton', typewriter: 'SpecialElite'} as const;
 
 /**
- * 배경 종이 (public/tex). 이 목록 밖의 배경은 쓰지 않는다.
- * 섹션이 아니라 장면이 고른다: <Stage bg="...">. 생략하면 BASE_BG. 설명은 생김새일 뿐 쓰임새를 정하지 않는다 (docs/style.md '배경').
+ * 배경 종이 (public/tex). 장면이 <Stage bg>로 고르고, 생략하면 cream. 목록에 없는 배경은 bg="none"에 직접 그린다.
+ * 아래 설명은 생김새일 뿐 쓰임새를 정하지 않는다.
  */
 export const BG = {
   /** 크림색 종이 (채널 기본) */

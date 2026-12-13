@@ -5,20 +5,19 @@ Vox 스타일 종이 컷아웃 스톱모션 해설 영상을 Remotion과 Claude 
 - 영상 하나 = 브랜치 하나 (`episode/<id>`). `main`에는 공통 코드, 스크립트, 문서만 둡니다.
 - 레거시(Gemini 기반 다중 프로젝트) 상태는 `legacy/gemini-v1` 태그에 있습니다.
 
-## 현재 상태
-1단계(폴더 구조와 기반 코드 뼈대) 완료. 스크립트(`scripts/`), 문서(`docs/`), 프롬프트(`prompts/`)는 아직 자리만 있습니다.
-
+## 시작하기
 ```bash
 npm install
 npm run dev         # Studio: main에서는 엔진 확인 화면(NO EPISODE)
-npm run typecheck
+npm run check       # 타입, 장면 빈틈, 금지 API
 ```
 
-## 흐름 (예정)
+## 흐름
 ```
-scripts/new-episode.sh <id> → script.md 작성 → npm run prep → npm run tts → npm run subs
-→ 리더가 brief 작성 → section-builder × 섹션 수 → npm run render
+npm run new -- <id> → script.md 작성 → npm run prep → npm run tts → npm run subs
+→ 기획과 장면 제작 (Claude Code) → npm run render
 ```
+역할과 규칙은 `CLAUDE.md`, 자세한 순서는 `docs/workflow.md`에 있습니다.
 
 ## 라이선스 메모
 - `public/fonts`: Pretendard, Bebas Neue, Anton, Special Elite (SIL Open Font License)

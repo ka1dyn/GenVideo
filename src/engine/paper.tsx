@@ -58,7 +58,7 @@ type CutProps = {
   children: React.ReactNode;
 };
 
-/** A paper cut-out: placed by hand each pose (wobble), lifted off the table (shadow). */
+/** 종이 조각: (x, y)에 놓고 r도 돌리고 s배. z 그림자 높이 0..4 (1 붙음, 2 놓임, 3 떠 있음, 4 손에 들림), j 떨림 (1 움직이는 조각, 0.3 붙은 소품, 0 고정) */
 export const Cut: React.FC<CutProps> = ({x = 0, y = 0, r = 0, s = 1, sx = 1, sy = 1, z = 2, j = 1, seed = 'c', o = 1, children}) => {
   const {idx} = useT();
   if (o <= 0.001) return null;
@@ -145,6 +145,7 @@ export type Cam = {x?: number; y?: number; s?: number; r?: number};
 export const Stage: React.FC<{
   /** 배경 종이 (tokens BG의 이름). 장면마다 고른다. 생략하면 채널 기본(cream), 'none'이면 배경 없음 */
   bg?: BgName | 'none';
+  /** 배경 종이를 깔 자리 [x, y, 폭, 높이]. 기본은 화면보다 조금 크다. 카메라가 멀리 가거나 물러나면(s < 1) 화면을 다 덮게 넓힌다 */
   bgRect?: [number, number, number, number];
   cam?: Cam;
   under?: React.ReactNode;
@@ -173,7 +174,7 @@ export const Stage: React.FC<{
   );
 };
 
-/** Absolutely placed textured image inside a Stage (e.g. a cork board). */
+/** Absolutely placed textured image inside a Stage. */
 export const TexImg: React.FC<{src: string; x: number; y: number; w: number; h: number; r?: number}> = ({src, x, y, w, h, r = 0}) => (
   <Img
     src={staticFile(src)}

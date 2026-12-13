@@ -2,9 +2,9 @@ import {C} from '../../tokens';
 import type {BodyProps, FaceProps, Look, Mouth} from './Person';
 
 /**
- * 브랜드 캐릭터 2명 (채널 고정). 생김새는 장면에서 바꾸지 않는다.
+ * 브랜드 캐릭터 2명 (채널 고정). 생김새는 장면에서 바꾸지 않는다. 나와야 하는 장면이 정해져 있지는 않다.
  * 이름이 정해지면 키를 바꾼다.
- * 사용: <Person uid="body1-man" look={CAST.man} {...POSE.wave} {...FACE.smile} />
+ * 사용: <Person uid="<섹션>-<이름>" look={CAST.<이름>} {...POSE.<포즈>} {...FACE.<표정>} />
  */
 export const CAST = {
   man: {
@@ -54,7 +54,7 @@ export const FACE = {
 } satisfies Record<string, FaceProps>;
 export type FaceName = keyof typeof FACE;
 
-/** 자주 쓰는 포즈. 각도는 Person의 armR/elbowR 설명 참고. 손 위치를 직접 정하려면 reach(). */
+/** 준비된 포즈. 다른 포즈는 각도로 만든다. 각도는 Person의 armR/elbowR 설명 참고. 손 위치를 직접 정하려면 reach(). */
 export const POSE = {
   idle: {armL: 9, armR: 9, elbowL: 12, elbowR: 12},
   wave: {armL: 6, elbowL: 8, armR: 130, elbowR: -50},
@@ -78,7 +78,7 @@ const REACH = 98;
 /**
  * 손이 target(Person 기준 좌표, 발 사이 바닥이 원점)에 오도록 팔 각도를 계산한다.
  * bend: 1이면 팔꿈치가 바깥·아래로, -1이면 반대로 접힌다.
- * 예: <Person {...reach('R', [30, -440])} /> → 오른손을 턱 근처로
+ * 사용: <Person {...reach('R', [x, y])} />
  */
 export const reach = (side: 'L' | 'R', target: [number, number], bend: 1 | -1 = 1, shoulder = 68): BodyProps => {
   const sx = shoulder - 6;
