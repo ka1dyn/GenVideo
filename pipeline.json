@@ -29,11 +29,16 @@
     "section_lead": 0.3
   },
   "subtitles": {
-    "max_chars": 24,
-    "min_chars": 8,
+    "max_chars": 20,
+    "min_chars": 6,
     "lead": 0.05,
     "hold": 0.4,
     "min_display": 0.5,
     "snap": 0.3
+  },
+  "claude": {
+    "enabled": true,
+    "model": "haiku",
+    "timeout": 180
   }
 }

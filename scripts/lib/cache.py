@@ -27,6 +27,17 @@ class State:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.data, ensure_ascii=False, indent=1, sort_keys=True) + '\n', encoding='utf-8')
 
+    def plan(self, p: Path, src: str) -> str:
+        """만들기 전에 판단 (Haiku 호출처럼 비싼 생성을 건너뛰기 위해).
+        반환: generate(없거나 입력이 바뀜) | same(그대로) | kept(사람이 고침, 입력 그대로) | conflict(사람이 고쳤는데 입력도 바뀜)"""
+        if not p.exists():
+            return 'generate'
+        st = self.get(p)
+        edited = sha(p.read_text(encoding='utf-8')) != st.get('gen')
+        if st.get('src') == src:
+            return 'kept' if edited else 'same'
+        return 'conflict' if edited else 'generate'
+
     def write_generated(self, p: Path, content: str, src: str) -> str:
         """반환: new | same | updated | kept | conflict"""
         new_h = sha(content)

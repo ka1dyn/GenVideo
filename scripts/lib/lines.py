@@ -2,7 +2,7 @@
 
 규칙 분할(기본, Haiku 결과가 없거나 검증에 실패했을 때):
   1. 문장 끝(. ? !)에서 끊는다
-  2. 최대 글자 수를 넘으면 쉼이 가장 긴 어절 경계에서 자른다. 쉼이 비슷하면 쉼표 뒤, 그다음은 길이가 고른 곳.
+  2. 최대 폭(한글 기준 글자 수, width())을 넘으면 쉼이 가장 긴 어절 경계에서 자른다. 쉼이 비슷하면 쉼표 뒤, 그다음은 길이가 고른 곳.
      한 글자 어절(큰 망신, 들은 적) 앞뒤는 피한다
   3. 최소 글자 수보다 짧은 줄은 이웃 줄과 합친다 (합쳐도 최대 글자 수 이하일 때)
 
@@ -22,8 +22,24 @@ def _bare(w: str) -> str:
     return re.sub(r'[^\w]', '', w)
 
 
-def text_len(words: list[str], r: Range) -> int:
-    return len(' '.join(words[r[0]:r[1]]).replace(MARK, ''))
+def width(s: str) -> float:
+    """화면 폭을 한글 한 글자 = 1로 잰다 (Pretendard ExtraBold 기준 대략값). 영어·숫자·공백·문장부호는 좁다."""
+    s = s.replace(MARK, '')
+    w = 0.0
+    for ch in s:
+        if ch == ' ':
+            w += 0.3
+        elif ch.isascii() and ch.isalnum():
+            w += 0.6
+        elif ord(ch) >= 0x1100:  # 한글, 한자 등
+            w += 1.0
+        else:
+            w += 0.4
+    return w
+
+
+def text_len(words: list[str], r: Range) -> float:
+    return width(' '.join(words[r[0]:r[1]]))
 
 
 def sentences(words: list[str]) -> list[Range]:
@@ -117,3 +133,16 @@ def render(marked: list[str], r: Range, open_before: bool) -> tuple[str, bool]:
     if open_after:
         s += MARK
     return s.replace(MARK + MARK, ''), open_after
+
+
+def limit_highlights(text_lines: list[str]) -> list[str]:
+    """강조 정리. 고르지 않고 지우기만 한다 (하나만 남기면 Anthropic과 OpenAI 중 앞의 것만 남는 식의 의미 없는 선택이 된다).
+      - 한 줄에 강조가 둘 이상이면 그 줄의 강조를 모두 지운다
+      - 세 어절 이상을 감싼 강조는 지운다 (노란 덩어리가 길어지면 강조가 아니게 된다)"""
+    out = []
+    for ln in text_lines:
+        if ln.count(MARK) >= 4:
+            ln = ln.replace(MARK, '')
+        ln = re.sub(r'\*\*([^*]+)\*\*', lambda m: m.group(1) if m.group(1).count(' ') >= 2 else m.group(0), ln)
+        out.append(ln)
+    return out

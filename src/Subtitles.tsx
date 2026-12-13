@@ -35,26 +35,30 @@ export const Subtitles: React.FC<{cues: SubCue[]}> = ({cues}) => {
         height={LAYOUT.h}
         style={{position: 'absolute', inset: 0, filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.5))'}}
       >
-        <text
-          x={LAYOUT.w / 2}
-          y={LAYOUT.subtitleBaseline}
-          textAnchor="middle"
-          fontFamily={FONTS.subtitle}
-          fontWeight={800}
-          fontSize={56}
-          letterSpacing={-1}
-          stroke="#111114"
-          strokeWidth={11}
-          strokeLinejoin="round"
-          style={{paintOrder: 'stroke'}}
-          fill="#ffffff"
-        >
-          {parse(cue.text).map((p, i) => (
-            <tspan key={i} fill={p.hl ? HIGHLIGHT : '#ffffff'}>
-              {p.s}
-            </tspan>
-          ))}
-        </text>
+        {/* 외곽선 층을 먼저, 글자 층을 위에 따로 그린다. 한 text에서 paintOrder로 그리면
+            tspan(강조)마다 외곽선→글자를 따로 칠해서, 뒤 tspan의 외곽선이 앞 글자를 덮는다 (AI가 → I와 가가 붙어 보임). */}
+        {(['stroke', 'fill'] as const).map((layer) => (
+          <text
+            key={layer}
+            x={LAYOUT.w / 2}
+            y={LAYOUT.subtitleBaseline}
+            textAnchor="middle"
+            fontFamily={FONTS.subtitle}
+            fontWeight={800}
+            fontSize={56}
+            letterSpacing={-1}
+            stroke={layer === 'stroke' ? '#111114' : 'none'}
+            strokeWidth={layer === 'stroke' ? 11 : 0}
+            strokeLinejoin="round"
+            fill={layer === 'stroke' ? '#111114' : '#ffffff'}
+          >
+            {parse(cue.text).map((p, i) => (
+              <tspan key={i} fill={layer === 'stroke' ? undefined : p.hl ? HIGHLIGHT : '#ffffff'}>
+                {p.s}
+              </tspan>
+            ))}
+          </text>
+        ))}
       </svg>
     </AbsoluteFill>
   );
