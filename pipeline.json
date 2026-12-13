@@ -19,14 +19,21 @@
   "whisper": {
     "dir": "whisper.cpp",
     "model": "ggml-large-v3.bin",
-    "language": "ko"
+    "language": "ko",
+    "dtw": "large.v3"
   },
   "padding": {
     "lead_in": 1.2,
     "gap": 1.0,
-    "tail": 1.5
+    "tail": 1.5,
+    "section_lead": 0.3
   },
   "subtitles": {
-    "max_chars": 24
+    "max_chars": 24,
+    "min_chars": 8,
+    "lead": 0.05,
+    "hold": 0.4,
+    "min_display": 0.5,
+    "snap": 0.3
   }
 }

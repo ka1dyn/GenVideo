@@ -51,7 +51,8 @@ def process_audio(nd: Path, cfg: dict) -> dict:
         y = trim.cut(x, sr, start, end, t['fade'])
         sf.write(nd / 'audio.wav', y, sr, subtype='PCM_16')
         dur = len(y) / sr
-        rel = [[round(a, 3), round(min(b, dur), 3), w] for a, b, w in whisper.transcribe(nd / 'audio.wav', cfg['whisper'])]
+        # 시작은 DTW 시각(자막용), 끝은 분할 시각. 모두 audio.wav 기준 초.
+        rel = [[round(x.d, 3), round(min(max(x.b, x.d + 0.05), dur), 3), x.w] for x in whisper.transcribe(nd / 'audio.wav', cfg['whisper'])]
         if attempt == 2:
             break
         start, end, changed = trim.refine(c, start, end, rel, guard, st)

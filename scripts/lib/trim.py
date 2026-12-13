@@ -10,7 +10,7 @@ from difflib import SequenceMatcher
 
 import numpy as np
 
-Word = tuple[float, float, str]
+Word = tuple  # (분할 시작, 분할 끝, 단어, ...) whisper.Word 또는 [시작, 끝, 단어]
 
 
 def speech_segments(x: np.ndarray, sr: int, floor_db: float = 35.0, merge: float = 0.12, min_len: float = 0.05):
