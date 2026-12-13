@@ -39,8 +39,15 @@ def section_ids(n: int) -> list[str]:
     return ['intro'] + [f'body{i}' for i in range(1, n - 1)] + ['outro']
 
 
+COMMENT = re.compile(r'<!--.*?-->', re.S)
+PLACEHOLDER = re.compile(r'^\(.*대본.*\)$', re.M)
+
+
 def parse_script(text: str) -> list[dict]:
-    """`---` 줄로 섹션을 나눈다. `--- 1.5`는 그 경계 앞 간격(초)을 지정한다."""
+    """`---` 줄로 섹션을 나눈다. `--- 1.5`는 그 경계 앞 간격(초)을 지정한다. `<!-- -->` 주석은 버린다."""
+    text = COMMENT.sub('', text)
+    if PLACEHOLDER.search(text):
+        raise SystemExit(f'script.md에 아직 채우지 않은 자리가 있습니다: {PLACEHOLDER.search(text).group(0)}')
     chunks, gaps, cur = [], [None], []
     for line in text.splitlines():
         m = SEP.match(line)

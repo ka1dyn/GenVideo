@@ -8,6 +8,7 @@
     "dev": "remotion studio",
     "typecheck": "tsc --noEmit -p .",
     "setup": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
+    "new": "bash scripts/new-episode.sh",
     "prep": ".venv/bin/python scripts/prep.py",
     "tts": ".venv/bin/python scripts/tts.py",
     "subs": ".venv/bin/python scripts/subs.py",

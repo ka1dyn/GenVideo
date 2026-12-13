@@ -19,7 +19,14 @@
 
 ## 명령
 ```bash
-npm run dev        # Remotion Studio
+npm run dev                  # Remotion Studio
 npm run typecheck
-npm run prep | tts | subs | render   # 2단계에서 구현
+npm run setup                # .venv (한 번)
+npm run new -- <id>          # episode/<id> 브랜치 + script.md 뼈대
+npm run prep                 # 섹션 분할, 발음, Haiku 자막 줄
+npm run tts [-- <sec>]       # 바뀐 섹션만 TTS + 보이스 가드 자르기
+npm run subs                 # 이어 붙이기, 자막, src/generated, 장면 폴더
+npm run stills -- <sec> 0.5 3.2   # 섹션 기준 초 정지 화면 (main이면 전체 기준)
+npm run render               # out/<id>.mp4
 ```
+결과와 경고는 `production/report.md`. 설정은 `pipeline.json`.

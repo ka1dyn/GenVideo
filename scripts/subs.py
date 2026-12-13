@@ -4,7 +4,7 @@
   npm run subs -- --root <에피소드 루트>
 
 입력: production/<sec>/narration/{script.txt, audio.wav, whisper.json, lines.txt(있으면)}
-생성: public/narration.wav, src/generated/{timeline,sections}.ts,
+생성: public/narration.wav, src/generated/{timeline,sections}.ts, 없는 src/sections/<sec>/ (_template에서),
       production/<sec>/narration/words.md, production/report.md (## subs)
 
 시간: 섹션 기준 초. 섹션은 말소리가 시작하기 `section_lead`초 전에 시작한다(첫 섹션은 0초, 말소리는 lead_in초부터).
@@ -19,7 +19,7 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import align, dictionary, lines  # noqa: E402
-from lib.common import Episode, base_args, load_config, update_report  # noqa: E402
+from lib.common import REPO, Episode, base_args, load_config, update_report  # noqa: E402
 from lib.text_processor import process_txt  # noqa: E402
 from lib.trim import speech_segments  # noqa: E402
 
@@ -125,6 +125,22 @@ def write_timeline(path: Path, sections: list[dict]):
     path.write_text('\n'.join(out), encoding='utf-8')
 
 
+def ensure_section_dirs(root: Path, ids: list[str]) -> list[str]:
+    """없는 섹션 장면 폴더를 src/sections/_template에서 만든다 (__SID__ → 섹션 id). 반환: 만든 섹션."""
+    tpl = REPO / 'src' / 'sections' / '_template'
+    made = []
+    for sid in ids:
+        d = root / 'src' / 'sections' / sid
+        if d.exists():
+            continue
+        d.mkdir(parents=True)
+        for f in sorted(tpl.iterdir()):
+            if f.is_file():
+                (d / f.name).write_text(f.read_text(encoding='utf-8').replace('__SID__', sid), encoding='utf-8')
+        made.append(sid)
+    return made
+
+
 def write_sections(path: Path, root: Path, ids: list[str]) -> list[str]:
     have = [sid for sid in ids if (root / 'src' / 'sections' / sid / 'index.ts').exists()]
     out = [
@@ -221,10 +237,11 @@ def main():
         report.append(line)
 
     write_timeline(ep.root / 'src' / 'generated' / 'timeline.ts', secs)
-    have = write_sections(ep.root / 'src' / 'generated' / 'sections.ts', ep.root, [s['id'] for s in secs])
-    missing = [s['id'] for s in secs if s['id'] not in have]
-    if missing:
-        msg = f'장면 폴더가 없는 섹션: {", ".join(missing)} (src/sections/<id>/, 그동안은 자막만 보임)'
+    ids = [s['id'] for s in secs]
+    made = ensure_section_dirs(ep.root, ids)
+    write_sections(ep.root / 'src' / 'generated' / 'sections.ts', ep.root, ids)
+    if made:
+        msg = f'장면 폴더를 _template에서 만듦: {", ".join(f"src/sections/{m}/" for m in made)}'
         print(msg)
         report += ['', msg]
     update_report(ep, 'subs', report)
