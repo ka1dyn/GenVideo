@@ -1,6 +1,7 @@
 import {createContext, useContext} from 'react';
 import {Easing, interpolate, random} from 'remotion';
 
+/** 초당 프레임. 화면 크기는 W × H */
 export const FPS = 30;
 export const W = 1920;
 export const H = 1080;
@@ -18,14 +19,19 @@ export type StopTime = {
   ft: number;
 };
 
+/** 프레임이 넣어 주는 시간 (장면은 useT()로 읽는다) */
 export const StopCtx = createContext<StopTime>({f: 0, idx: 0, t: 0, ft: 0});
+/** 장면의 시간: t = 섹션 기준 초 (2프레임씩 끊김, 모든 애니메이션에), idx = 포즈 번호 (떨림 seed용) */
 export const useT = () => useContext(StopCtx);
 
+/** 초 → 프레임 수 */
 export const sec = (s: number) => Math.round(s * FPS);
+/** 고정 난수 0..1 (같은 key면 늘 같은 값). Math.random 대신 */
 export const rnd = (key: string | number) => random(String(key));
 /** Deterministic per-pose wobble in [-amp, amp]. */
 export const jit = (seed: string, idx: number, amp: number) => (random(`${seed}|${idx}`) - 0.5) * 2 * amp;
 
+/** 이징: io 천천히-빠르게-천천히, o 끝에서 감속, i 시작에서 가속, back 살짝 넘쳤다 돌아옴, lin 일정 */
 export const ease = {
   io: Easing.inOut(Easing.cubic),
   o: Easing.out(Easing.cubic),
@@ -51,7 +57,9 @@ export const kf = (t: number, keys: [number, number][], e: (x: number) => number
   return keys[keys.length - 1][1];
 };
 
+/** t0~t1 사이 진행도 0..1 (밖에서는 0 또는 1) */
 export const prog = (t: number, t0: number, t1: number, e: (x: number) => number = ease.lin) => tw(t, t0, t1, 0, 1, e);
+/** t0 <= t < t1 인가 (보였다 사라지기) */
 export const on = (t: number, t0: number, t1 = 1e9) => t >= t0 && t < t1;
 
 /**

@@ -14,5 +14,7 @@ export type SectionInfo = {
   dur: number;
 };
 
+/** 프레임이 섹션마다 넣어 준다 */
 export const SectionCtx = createContext<SectionInfo>({id: '', bg: BASE_BG, tag: '', n: 0, dur: 0});
+/** 지금 섹션의 id, 기본 배경, 태그, 길이 */
 export const useSection = () => useContext(SectionCtx);

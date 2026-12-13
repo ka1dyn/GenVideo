@@ -1,6 +1,7 @@
 // 코드 점검. 섹션 에이전트는 장면을 고칠 때마다, 리더는 합칠 때 부른다.
 //
-//   npm run check
+//   npm run check            # 전체 (리더가 합칠 때)
+//   npm run check -- body1   # 섹션 하나: 다른 섹션 파일의 오류는 숨긴다 (병렬 작업 중인 섹션 에이전트)
 //
 // 오류(종료 코드 1): 타입 오류, 장면이 없는 구간, 장면 id 중복, 금지 API, 다른 섹션 코드 import
 // 경고: 팔레트 밖 hex 색(섹션 코드), 첫 장면의 enter:'slide'
@@ -13,14 +14,28 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const rel = (f) => path.relative(root, f);
 const errors = [];
 const warns = [];
+const only = process.argv.slice(2).find((a) => !a.startsWith('-')) ?? null;
+if (only && !fs.existsSync(path.join(root, 'src', 'sections', only))) {
+  console.error(`섹션 폴더가 없습니다: src/sections/${only}`);
+  process.exit(1);
+}
+/** 섹션 하나만 볼 때 다른 섹션 파일이면 true */
+const otherSection = (relPath) => {
+  if (!only) return false;
+  const m = relPath.match(/^src\/sections\/([^/]+)\//);
+  return Boolean(m && m[1] !== only);
+};
+let hidden = 0;
 
-execFileSync('node', [path.join(root, 'scripts', 'episode.mjs')], {stdio: 'inherit'});
+execFileSync('node', [path.join(root, 'scripts', 'sync.mjs')], {stdio: 'inherit'});
 
 // 1. 타입
 const tsc = spawnSync(path.join(root, 'node_modules', '.bin', 'tsc'), ['--noEmit', '-p', '.'], {cwd: root, encoding: 'utf8'});
 if (tsc.status !== 0) {
-  const lines = `${tsc.stdout}${tsc.stderr}`.split('\n').filter((l) => /error TS/.test(l));
-  if (lines.length === 0) errors.push(`타입: tsc 실패\n${tsc.stdout}${tsc.stderr}`.trim());
+  const all = `${tsc.stdout}${tsc.stderr}`.split('\n').filter((l) => /error TS/.test(l));
+  const lines = all.filter((l) => !otherSection(l.trim()));
+  hidden += all.length - lines.length;
+  if (all.length === 0) errors.push(`타입: tsc 실패\n${tsc.stdout}${tsc.stderr}`.trim());
   for (const l of lines.slice(0, 25)) errors.push(`타입: ${l.trim()}`);
   if (lines.length > 25) errors.push(`타입: … 외 ${lines.length - 25}개`);
 }
@@ -36,6 +51,7 @@ if (ep) {
   const eps = 1 / ep.FPS;
   const f2 = (x) => x.toFixed(2);
   for (const s of ep.SECTIONS) {
+    if (only && s.id !== only) continue;
     const list = ep.SCENES[s.id] ?? [];
     if (list.length === 0) {
       errors.push(`${s.id}: 장면이 없습니다 (src/sections/${s.id}/index.ts의 SCENES)`);
@@ -81,7 +97,9 @@ const RULES = [
   [/\bDate\.now\s*\(|\bnew Date\s*\(|\bperformance\.now\s*\(/, '시각 함수 금지 (렌더마다 달라짐)'],
 ];
 const sectionsDir = path.join(root, 'src', 'sections');
-const code = ['sections', 'shared', 'episode'].flatMap((d) => walk(path.join(root, 'src', d))).filter((f) => /\.tsx?$/.test(f));
+const code = ['sections', 'shared', 'episode']
+  .flatMap((d) => walk(path.join(root, 'src', d)))
+  .filter((f) => /\.tsx?$/.test(f) && !otherSection(rel(f)));
 for (const f of code) {
   const lines = stripComments(fs.readFileSync(f, 'utf8')).split('\n');
   const inSec = f.startsWith(sectionsDir + path.sep);
@@ -109,7 +127,7 @@ for (const f of code) {
 }
 
 // 결과
-console.log(`check: 오류 ${errors.length} · 경고 ${warns.length}`);
+console.log(`check${only ? ` ${only}` : ''}: 오류 ${errors.length} · 경고 ${warns.length}${hidden ? ` (다른 섹션 타입 오류 ${hidden}개는 숨김)` : ''}`);
 if (errors.length) console.log(`오류\n${errors.map((e) => `  - ${e}`).join('\n')}`);
 if (warns.length) console.log(`경고\n${warns.map((w) => `  - ${w}`).join('\n')}`);
 process.exit(errors.length ? 1 : 0);

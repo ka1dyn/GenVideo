@@ -45,8 +45,18 @@ const topKeys = (src, from) => {
   return keys;
 };
 
+// 검수 시트 (scripts/sync.mjs가 만든 목록): 그림 파일 <이름>.tsx 옆 <이름>.sheet.tsx
+const sheetsFile = path.join(root, 'src', 'generated', 'sheets.ts');
+const sheets = fs.existsSync(sheetsFile)
+  ? [...fs.readFileSync(sheetsFile, 'utf8').matchAll(/id: "([^"]+)", C: \w+, file: "([^"]+)"/g)].map((m) => ({id: m[1], file: m[2]}))
+  : [];
+const sheetsOf = (file) => {
+  const base = path.relative(root, file).replace(/\.tsx?$/, '');
+  return sheets.filter((s) => s.file.replace(/\.sheet\.tsx$/, '') === base).map((s) => s.id);
+};
+
 let shown = 0;
-for (const file of dirs.flatMap(walk).filter((f) => /\.tsx?$/.test(f))) {
+for (const file of dirs.flatMap(walk).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.sheet.tsx'))) {
   const src = fs.readFileSync(file, 'utf8');
   const re = /(?:\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*)?export\s+(?:declare\s+)?(const|function|type|interface|class|enum)\s+(\w+)/g;
   const rows = [];
@@ -66,12 +76,12 @@ for (const file of dirs.flatMap(walk).filter((f) => /\.tsx?$/.test(f))) {
     rows.push(`  ${label.padEnd(18)} ${line}`);
   }
   if (rows.length) {
-    console.log(path.relative(root, file));
+    const own = sheetsOf(file);
+    console.log(`${path.relative(root, file)}${own.length ? `  (시트: ${own.join(', ')})` : ''}`);
     console.log(rows.join('\n'));
     shown += rows.length;
   }
 }
 if (!shown) console.log(word ? `'${word}'에 맞는 것이 없습니다` : '라이브러리가 비어 있습니다');
 
-const sheets = [...fs.readFileSync(path.join(root, 'src', 'Root.tsx'), 'utf8').matchAll(/id="(Sheet-[\w-]+)"/g)].map((m) => m[1]);
-if (sheets.length && !word) console.log(`\n검수 시트: npm run stills -- <id> 0  (${sheets.join(', ')})`);
+if (sheets.length && !word) console.log(`\n검수 시트 (npm run stills -- <id> 0): ${sheets.map((s) => s.id).join(', ')}`);

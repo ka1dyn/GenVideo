@@ -1,54 +1,17 @@
 import React from 'react';
-import {Img, staticFile} from 'remotion';
-import {ensureFonts} from '../engine/fonts';
-import {Cut, Overlays, Stage} from '../engine/paper';
-import {StopCtx} from '../engine/stop';
-import {Head, Person} from '../shared/characters/Person';
-import {CAST, FACE, POSE, type CastName} from '../shared/characters/presets';
-import {BG, C, FONTS} from '../tokens';
+import {Cut} from '../../engine/paper';
+import {Label, Sheet, type Panel} from '../../sheets/kit';
+import {C} from '../../tokens';
+import {Head, Person} from './Person';
+import {CAST, FACE, POSE, type CastName} from './presets';
 
-/** 캐릭터 기준 시트 (정지 화면). npm run stills -- Sheet-Cast 0 */
-
-const STILL = {f: 0, idx: 0, t: 0, ft: 0};
-
-const Title: React.FC<{children: React.ReactNode}> = ({children}) => (
-  <text x={60} y={84} fontFamily={FONTS.subtitle} fontWeight={900} fontSize={46} fill={C.ink}>
-    {children}
-  </text>
-);
-
-const Label: React.FC<{x: number; y: number; children: React.ReactNode; color?: string; size?: number}> = ({x, y, children, color = C.ink2, size = 22}) => (
-  <text x={x} y={y} textAnchor="middle" fontFamily={FONTS.subtitle} fontWeight={800} fontSize={size} fill={color}>
-    {children}
-  </text>
-);
-
-const Sheet: React.FC<{under?: React.ReactNode; children: React.ReactNode}> = ({under, children}) => {
-  ensureFonts();
-  return (
-    <StopCtx.Provider value={STILL}>
-      <Stage bg="cream" under={under}>
-        {children}
-      </Stage>
-      <Overlays idx={0} />
-    </StopCtx.Provider>
-  );
-};
+// 브랜드 캐릭터 검수 시트: Sheet-Cast, Sheet-Face, Sheet-Pose
 
 /** 생김새 + 배경별 가독성 */
 export const CastSheet: React.FC = () => {
-  const panels = [
-    ['kraft', 1120, 120],
-    ['sky', 1120, 440],
-    ['dark', 1120, 760],
-  ] as const;
+  const panels: Panel[] = (['kraft', 'sky', 'dark'] as const).map((bg, i) => ({bg, x: 1120, y: 120 + i * 320, w: 760, h: 300}));
   return (
-    <Sheet
-      under={panels.map(([bg, x, y]) => (
-        <Img key={bg} src={staticFile(BG[bg])} style={{position: 'absolute', left: x, top: y, width: 760, height: 300, objectFit: 'cover'}} />
-      ))}
-    >
-      <Title>CAST · 브랜드 캐릭터</Title>
+    <Sheet title="CAST · 브랜드 캐릭터" panels={panels}>
       <Cut x={300} y={940} z={2} j={0} seed="m">
         <Person uid="sheet-man" look={CAST.man} {...POSE.idle} {...FACE.smile} boil={0} />
       </Cut>
@@ -61,7 +24,7 @@ export const CastSheet: React.FC = () => {
       <Label x={760} y={1010} size={28}>
         CAST.woman
       </Label>
-      {panels.map(([bg, x, y]) => (
+      {panels.map(({bg, x, y}) => (
         <g key={bg}>
           <Cut x={x + 230} y={y + 288} s={0.47} z={2} j={0} seed={bg + 'm'}>
             <Person uid={'sheet-man-' + bg} look={CAST.man} {...POSE.present} {...FACE.talk} boil={0} />
@@ -83,8 +46,7 @@ export const FaceSheet: React.FC = () => {
   const names = Object.keys(FACE) as (keyof typeof FACE)[];
   const rows: CastName[] = ['man', 'woman'];
   return (
-    <Sheet>
-      <Title>FACE · 표정</Title>
+    <Sheet title="FACE · 표정">
       {rows.map((who, r) =>
         names.map((n, i) => (
           <Cut key={who + n} x={150 + i * 180} y={330 + r * 330} s={1.25} z={2} j={0} seed={who + n}>
@@ -105,8 +67,7 @@ export const FaceSheet: React.FC = () => {
 export const PoseSheet: React.FC = () => {
   const names = Object.keys(POSE) as (keyof typeof POSE)[];
   return (
-    <Sheet>
-      <Title>POSE · 포즈</Title>
+    <Sheet title="POSE · 포즈">
       {names.map((n, i) => {
         const who: CastName = i % 2 ? 'woman' : 'man';
         const x = 200 + (i % 5) * 380;

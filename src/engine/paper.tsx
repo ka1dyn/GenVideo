@@ -139,6 +139,10 @@ export const PushPin: React.FC<{x: number; y: number; color?: string; seed: stri
 /** Camera + background: everything inside moves together. */
 export type Cam = {x?: number; y?: number; s?: number; r?: number};
 
+/**
+ * 장면의 바탕: 배경 종이 + 카메라. 장면마다 하나로 전체를 감싼다.
+ * cam {x, y, s, r}: (x, y)를 화면 가운데에 두고 s배 확대, r도 회전. under: SVG 아래에 깔 HTML (TexImg 등)
+ */
 export const Stage: React.FC<{
   /** 배경 종이 (tokens BG의 이름). 생략하면 섹션 기본 배경, 'none'이면 배경 없음 */
   bg?: BgName | 'none';

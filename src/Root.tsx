@@ -1,8 +1,8 @@
 import React from 'react';
 import {Composition, Folder} from 'remotion';
 import {FPS, H, W} from './engine/stop';
+import {SHEETS} from './generated/sheets';
 import {SECTIONS} from './generated/timeline';
-import {CastSheet, FaceSheet, PoseSheet} from './sheets/CastSheets';
 import {Contact, type ContactCell} from './sheets/Contact';
 import {Video} from './Video';
 
@@ -31,9 +31,10 @@ export const Root: React.FC = () => (
       </Folder>
     ) : null}
     <Folder name="Sheets">
-      <Composition id="Sheet-Cast" component={CastSheet} durationInFrames={1} fps={FPS} width={W} height={H} />
-      <Composition id="Sheet-Face" component={FaceSheet} durationInFrames={1} fps={FPS} width={W} height={H} />
-      <Composition id="Sheet-Pose" component={PoseSheet} durationInFrames={1} fps={FPS} width={W} height={H} />
+      {/* *.sheet.tsx 에서 자동으로 (scripts/sync.mjs) */}
+      {SHEETS.map((s) => (
+        <Composition key={s.id} id={s.id} component={s.C} durationInFrames={1} fps={FPS} width={W} height={H} />
+      ))}
     </Folder>
     <Folder name="Tools">
       {/* npm run stills -- <섹션|main> --sheet / --scenes 가 inputProps로 칸을 채운다.

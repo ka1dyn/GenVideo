@@ -36,7 +36,7 @@ if (!target || (mode !== 'scenes' && times.length === 0)) {
 }
 fs.mkdirSync(outDir, {recursive: true});
 
-execFileSync('node', [path.join(root, 'scripts', 'episode.mjs')], {stdio: 'inherit'});
+execFileSync('node', [path.join(root, 'scripts', 'sync.mjs')], {stdio: 'inherit'});
 const serveUrl = await bundle({entryPoint: path.join(root, 'src', 'index.ts'), publicDir: path.join(root, 'public')});
 const browser = await openBrowser('chrome', {
   browserExecutable: process.env.CHROME || null,

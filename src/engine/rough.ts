@@ -70,6 +70,7 @@ export const roughEllipse = (cx: number, cy: number, rx: number, ry: number, see
   return smoothClosed(pts);
 };
 
+/** Hand-cut circle. */
 export const roughCircle = (cx: number, cy: number, rad: number, seed: string, amp = 1.0) =>
   roughEllipse(cx, cy, rad, rad, seed, amp);
 
