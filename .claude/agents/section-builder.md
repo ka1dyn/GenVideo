@@ -12,7 +12,7 @@ color: blue
 
 ## 먼저 읽기
 - `docs/style.md`: 화면 원칙 (짧다, 꼭 읽는다)
-- `production/episode.md`: 톤, 캐스트, 모티프, 섹션 표에서 이 섹션의 역할과 배경
+- `production/episode.md`: 톤, 캐스트, 모티프, 섹션 표에서 이 섹션의 역할
 - `production/<sec>/narration/words.md`: 자막과 단어 시각 (섹션 기준 초)
 - 이어서 하는 일이면 `production/<sec>/storyboard.md`와 지금 코드
 

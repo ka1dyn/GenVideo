@@ -1,8 +1,8 @@
 // 사람과 에이전트가 쓴 파일에서, 코드가 읽는 생성 파일을 만든다 (직접 수정하지 않는다).
 // dev / typecheck / stills / check / render 가 먼저 부른다. 바뀐 것이 없으면 쓰지 않는다.
 //
-//   1. production/episode.md 섹션 표 → src/generated/episode.ts (섹션 태그, 기본 배경)
-//      표 규칙: 머리줄에 '섹션'과 '태그' 칸이 있는 첫 표. '배경' 칸이 있으면 tokens.ts BG 이름 (비우면 채널 기본).
+//   1. production/episode.md 섹션 표 → src/generated/episode.ts (섹션 태그)
+//      표 규칙: 머리줄에 '섹션'과 '태그' 칸이 있는 첫 표.
 //      태그를 비우거나 '-'로 두면 그 섹션은 태그 없음. 표의 섹션 id가 실제 섹션(timeline.ts)과 어긋나면 경고한다.
 //   2. src/{shared,episode,sections}/**/<이름>.sheet.tsx 의 `export const <X>Sheet`
 //      → src/generated/sheets.ts (검수 시트 컴포지션 Sheet-<X>, 섹션 폴더 안이면 Sheet-<섹션>-<X>)
@@ -15,12 +15,6 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const src = path.join(root, 'production', 'episode.md');
 const out = path.join(root, 'src', 'generated', 'episode.ts');
 const sheetsOut = path.join(root, 'src', 'generated', 'sheets.ts');
-
-const bgNames = (() => {
-  const tokens = fs.readFileSync(path.join(root, 'src', 'tokens.ts'), 'utf8');
-  const block = tokens.match(/export const BG = \{([\s\S]*?)\n\} as const;/);
-  return new Set(block ? [...block[1].matchAll(/^\s*(\w+):/gm)].map((m) => m[1]) : []);
-})();
 
 const clean = (cell) =>
   cell
@@ -39,7 +33,6 @@ if (fs.existsSync(src)) {
     const head = cells(lines[h]);
     const iSec = head.indexOf('섹션');
     const iTag = head.indexOf('태그');
-    const iBg = head.indexOf('배경');
     for (let i = h + 1; i < lines.length && lines[i].trim().startsWith('|'); i++) {
       const c = cells(lines[i]);
       if (c.every((x) => /^:?-+:?$/.test(x) || x === '')) continue;
@@ -47,13 +40,7 @@ if (fs.existsSync(src)) {
       if (!id) continue;
       let tag = c[iTag] ?? '';
       if (/^[-–—]$/.test(tag)) tag = '';
-      let bg = iBg >= 0 ? (c[iBg] ?? '') : '';
-      if (/^[-–—]$/.test(bg)) bg = '';
-      if (bg && !bgNames.has(bg)) {
-        warnings.push(`${id}: 배경 '${bg}'는 BG에 없습니다 (${[...bgNames].join(', ')}). 채널 기본을 씁니다`);
-        bg = '';
-      }
-      rows.push({id, tag, bg});
+      rows.push({id, tag});
     }
   }
 }
@@ -67,21 +54,20 @@ if (fs.existsSync(src) && real.length) {
   const listed = new Set(rows.map((r) => r.id));
   const missing = real.filter((id) => !listed.has(id));
   const extra = rows.map((r) => r.id).filter((id) => !real.includes(id));
-  if (missing.length) warnings.push(`표에 없는 섹션: ${missing.join(', ')} (태그 없음, 채널 기본 배경으로 나옴)`);
+  if (missing.length) warnings.push(`표에 없는 섹션: ${missing.join(', ')} (태그 없이 나옴)`);
   if (extra.length) warnings.push(`실제로 없는 섹션: ${extra.join(', ')} (섹션 id: ${real.join(', ')})`);
 }
 
 const body = rows
-  .map((r) => `  ${JSON.stringify(r.id)}: {tag: ${JSON.stringify(r.tag)}${r.bg ? `, bg: ${JSON.stringify(r.bg)}` : ''}},`)
+  .map((r) => `  ${JSON.stringify(r.id)}: {tag: ${JSON.stringify(r.tag)}},`)
   .join('\n');
 const text = `/**
  * 자동 생성 파일: scripts/sync.mjs가 production/episode.md 섹션 표에서 만든다. 직접 수정하지 않는다.
  * main 브랜치에서는 비어 있다.
  */
-import type {BgName} from '../tokens';
 
-/** 섹션 id → 왼쪽 위 태그 글, 기본 배경 (없으면 채널 기본) */
-export const EPISODE: Record<string, {tag: string; bg?: BgName}> = {${body ? `\n${body}\n` : ''}};
+/** 섹션 id → 왼쪽 위 태그 글 */
+export const EPISODE: Record<string, {tag: string}> = {${body ? `\n${body}\n` : ''}};
 `;
 
 // 2. 검수 시트 목록

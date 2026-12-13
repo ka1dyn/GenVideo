@@ -1,7 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
-import {BG, C, type BgName} from '../tokens';
-import {useSection} from './section';
+import {BASE_BG, BG, C, type BgName} from '../tokens';
 import {roughCircle, roughPoly, Pt} from './rough';
 import {jit, rnd, useT} from './stop';
 
@@ -144,17 +143,15 @@ export type Cam = {x?: number; y?: number; s?: number; r?: number};
  * cam {x, y, s, r}: (x, y)를 화면 가운데에 두고 s배 확대, r도 회전. under: SVG 아래에 깔 HTML (TexImg 등)
  */
 export const Stage: React.FC<{
-  /** 배경 종이 (tokens BG의 이름). 생략하면 섹션 기본 배경, 'none'이면 배경 없음 */
+  /** 배경 종이 (tokens BG의 이름). 장면마다 고른다. 생략하면 채널 기본(cream), 'none'이면 배경 없음 */
   bg?: BgName | 'none';
   bgRect?: [number, number, number, number];
   cam?: Cam;
   under?: React.ReactNode;
   children?: React.ReactNode;
   style?: React.CSSProperties;
-}> = ({bg, bgRect = [-240, -135, 2400, 1350], cam = {}, under, children, style}) => {
-  const section = useSection();
-  const name = bg ?? section.bg;
-  const src = name === 'none' ? null : BG[name];
+}> = ({bg = BASE_BG, bgRect = [-240, -135, 2400, 1350], cam = {}, under, children, style}) => {
+  const src = bg === 'none' ? null : BG[bg];
   const {x = 960, y = 540, s = 1, r = 0} = cam;
   const tf = `translate(960px,540px) rotate(${r}deg) scale(${s}) translate(${-x}px,${-y}px)`;
   return (

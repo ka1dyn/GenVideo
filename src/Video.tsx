@@ -10,14 +10,13 @@ import {SCENES} from './generated/sections';
 import {NARRATION, SECTIONS, SUBS} from './generated/timeline';
 import {SectionTag} from './SectionTag';
 import {Subtitles} from './Subtitles';
-import {BASE_BG, C, FONTS} from './tokens';
+import {C, FONTS} from './tokens';
 import type {SceneDef, SectionTiming} from './types';
 
 /**
  * 프레임 (main 소유, 잠금). 섹션 에이전트는 장면만 만들고, 아래는 모든 섹션에 똑같이 적용된다.
  * - 섹션 전환: 새 섹션 종이가 오른쪽에서 밀려 들어온다 (섹션 시작부터 SECTION_SLIDE초)
  * - 섹션 태그: 왼쪽 위 (episode.md 섹션 표)
- * - 섹션 기본 배경: <Stage>의 bg를 생략하면 깔림 (episode.md 섹션 표)
  * - 자막, 필름 마감(Overlays), 내레이션
  * 오프닝이 생기면 여기서 첫 섹션 앞에 붙인다 (pipeline.json padding.lead_in으로 자리 확보).
  */
@@ -33,7 +32,7 @@ const INFO: SectionInfo[] = (() => {
     const e = EPISODE[s.id];
     const tag = e?.tag ?? '';
     if (tag) n++;
-    return {id: s.id, bg: e?.bg ?? BASE_BG, tag, n: tag ? n : 0, dur: s.dur};
+    return {id: s.id, tag, n: tag ? n : 0, dur: s.dur};
   });
 })();
 

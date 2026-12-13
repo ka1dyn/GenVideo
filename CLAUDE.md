@@ -53,4 +53,4 @@ npm run stills -- <sec> --scenes          # 장면마다 한 칸
 npm run stills -- Sheet-<이름> 0          # 검수 시트 (Sheet-Cast, Sheet-Face, Sheet-Pose, ...)
 npm run render               # check 후 out/<id>.mp4
 ```
-결과와 경고는 `production/report.md`. 설정은 `pipeline.json`. 섹션 태그와 기본 배경은 `production/episode.md` 섹션 표에서 읽는다.
+결과와 경고는 `production/report.md`. 설정은 `pipeline.json`. 섹션 태그는 `production/episode.md` 섹션 표에서 읽는다.

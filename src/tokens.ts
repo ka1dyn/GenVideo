@@ -79,27 +79,27 @@ export const FONTS = {subtitle: 'Pretendard', label: 'BebasNeue', stamp: 'Anton'
 
 /**
  * 배경 종이 (public/tex). 이 목록 밖의 배경은 쓰지 않는다.
- * 섹션마다 기본 배경이 하나 있고(episode.md 섹션 표), 장면에서 <Stage bg>를 생략하면 그 배경이 깔린다.
+ * 섹션이 아니라 장면이 고른다: <Stage bg="...">. 생략하면 BASE_BG. 설명은 생김새일 뿐 쓰임새를 정하지 않는다 (docs/style.md '배경').
  */
 export const BG = {
-  /** 채널 기본. 설명 */
+  /** 크림색 종이 (채널 기본) */
   cream: 'tex/paper_cream.jpg',
-  /** 따뜻함, 과거, 정리 */
+  /** 갈색 크라프트지 */
   kraft: 'tex/paper_kraft.jpg',
-  /** 바깥, 일상 */
+  /** 하늘색 종이 */
   sky: 'tex/paper_sky.jpg',
-  /** 단서 모으기, 연결 */
+  /** 코르크판 */
   cork: 'tex/cork.jpg',
-  /** 설계, 구조, 기술 */
+  /** 파란 모눈 설계도 */
   blueprint: 'tex/blueprint.jpg',
-  /** 긴장, 비밀, 밤 */
+  /** 어두운 종이 */
   dark: 'tex/paper_dark.jpg',
   /** dark를 가로로 넓게 (카메라 이동용) */
   darkWide: 'tex/paper_dark_wide.jpg',
 } as const;
 export type BgName = keyof typeof BG;
 
-/** 채널 기본 배경 (episode.md에서 섹션 배경을 비워 두면 이것) */
+/** 채널 기본 배경 (<Stage>에서 bg를 생략하면 이것) */
 export const BASE_BG: BgName = 'cream';
 
 /** <Stage>가 제공하는 공용 SVG def id. 섹션 전용 id에는 섹션 접두사를 붙인다. */
