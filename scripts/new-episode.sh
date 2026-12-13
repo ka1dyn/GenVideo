@@ -17,7 +17,8 @@ if git rev-parse --verify --quiet "refs/heads/$BR" >/dev/null; then
   echo "이미 있는 브랜치입니다: $BR  (이어서 작업하려면 git switch $BR)" >&2
   exit 1
 fi
-if [[ -e script.md || -e production ]]; then
+# 이전 에피소드가 남긴 raw.wav(git이 무시하는 파일)뿐인 production/은 있어도 된다
+if [[ -e script.md || -n "$(git ls-files --cached --others --exclude-standard production)" ]]; then
   echo "script.md 또는 production/이 이미 있습니다. 에피소드 브랜치가 아닌 main에서 시작하세요." >&2
   exit 1
 fi
@@ -35,4 +36,4 @@ cp docs/templates/script.md script.md
 
 echo "브랜치 ${BR} 만듦 (${BASE}에서)"
 echo "  script.md              대본을 쓴다"
-echo "  production/episode.md  리더가 채운다 (톤, 캐스트, 모티프, 섹션 표)"
+echo "  production/episode.md  리더가 채운다 (톤, 섹션 표, ★ 킬러 장면)"
