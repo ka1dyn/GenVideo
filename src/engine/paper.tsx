@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
-import {C} from '../tokens';
+import {BG, C, type BgName} from '../tokens';
+import {useSection} from './section';
 import {roughCircle, roughPoly, Pt} from './rough';
 import {jit, rnd, useT} from './stop';
 
@@ -139,21 +140,25 @@ export const PushPin: React.FC<{x: number; y: number; color?: string; seed: stri
 export type Cam = {x?: number; y?: number; s?: number; r?: number};
 
 export const Stage: React.FC<{
-  bg?: string;
+  /** 배경 종이 (tokens BG의 이름). 생략하면 섹션 기본 배경, 'none'이면 배경 없음 */
+  bg?: BgName | 'none';
   bgRect?: [number, number, number, number];
   cam?: Cam;
   under?: React.ReactNode;
   children?: React.ReactNode;
   style?: React.CSSProperties;
 }> = ({bg, bgRect = [-240, -135, 2400, 1350], cam = {}, under, children, style}) => {
+  const section = useSection();
+  const name = bg ?? section.bg;
+  const src = name === 'none' ? null : BG[name];
   const {x = 960, y = 540, s = 1, r = 0} = cam;
   const tf = `translate(960px,540px) rotate(${r}deg) scale(${s}) translate(${-x}px,${-y}px)`;
   return (
     <AbsoluteFill style={{overflow: 'hidden', ...style}}>
       <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transformOrigin: '0 0', transform: tf}}>
-        {bg ? (
+        {src ? (
           <Img
-            src={staticFile(bg)}
+            src={staticFile(src)}
             style={{position: 'absolute', left: bgRect[0], top: bgRect[1], width: bgRect[2], height: bgRect[3], maxWidth: 'none'}}
           />
         ) : null}

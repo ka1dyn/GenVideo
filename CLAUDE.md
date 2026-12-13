@@ -26,7 +26,12 @@ npm run new -- <id>          # episode/<id> 브랜치 + script.md 뼈대
 npm run prep                 # 섹션 분할, 발음, Haiku 자막 줄
 npm run tts [-- <sec>]       # 바뀐 섹션만 TTS + 보이스 가드 자르기
 npm run subs                 # 이어 붙이기, 자막, src/generated, 장면 폴더
-npm run stills -- <sec> 0.5 3.2   # 섹션 기준 초 정지 화면 (main이면 전체 기준)
-npm run render               # out/<id>.mp4
+npm run check                # 타입, 장면 빈틈, 금지 API (장면을 고칠 때마다)
+npm run lib [-- <단어>]      # 재사용 라이브러리 목록 (src/shared, src/episode)
+npm run stills -- <sec> 0.5 3.2           # 섹션 기준 초 정지 화면 (main이면 전체 기준)
+npm run stills -- <sec> --sheet 1 1.2 1.4 # 여러 순간을 한 장에
+npm run stills -- <sec> --scenes          # 장면마다 한 칸
+npm run stills -- Sheet-Cast 0            # 검수 시트 (Sheet-Face, Sheet-Pose)
+npm run render               # check 후 out/<id>.mp4
 ```
-결과와 경고는 `production/report.md`. 설정은 `pipeline.json`.
+결과와 경고는 `production/report.md`. 설정은 `pipeline.json`. 섹션 태그와 기본 배경은 `production/episode.md` 섹션 표(`섹션`·`태그`·`배경` 칸)에서 읽는다.

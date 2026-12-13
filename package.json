@@ -5,7 +5,7 @@
   "description": "Vox-style paper cut-out stop-motion explainer pipeline (Remotion + Claude Code)",
   "license": "UNLICENSED",
   "scripts": {
-    "dev": "remotion studio",
+    "dev": "node scripts/episode.mjs && remotion studio",
     "typecheck": "tsc --noEmit -p .",
     "setup": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
     "new": "bash scripts/new-episode.sh",
@@ -13,6 +13,8 @@
     "tts": ".venv/bin/python scripts/tts.py",
     "subs": ".venv/bin/python scripts/subs.py",
     "stills": "node scripts/stills.mjs",
+    "check": "node scripts/check.mjs",
+    "lib": "node scripts/catalog.mjs",
     "render": "bash scripts/render.sh"
   },
   "dependencies": {

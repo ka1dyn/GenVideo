@@ -21,8 +21,8 @@ if grep -q "NARRATION: string | null = 'narration.wav'" src/generated/timeline.t
   .venv/bin/python scripts/subs.py
 fi
 
-echo "== typecheck"
-npx tsc --noEmit -p .
+echo "== check (타입, 장면 빈틈, 금지 API)"
+node scripts/check.mjs
 
 EXTRA=()
 if [[ -n "${CHROME:-}" ]]; then EXTRA+=(--browser-executable="$CHROME" --chrome-mode=chrome-for-testing); fi
