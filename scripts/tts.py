@@ -37,32 +37,50 @@ def synthesize(client, text: str, cfg: dict, out: Path):
 
 
 def process_audio(nd: Path, cfg: dict) -> dict:
+    """가드를 잘라 audio.wav와 whisper.json을 만든다.
+    1차: 원본 whisper로 자를 위치 → 2차: 잘라 낸 음성을 whisper로 확인, 가드가 남았으면 다시 자름 (최대 2번)."""
     raw = nd / 'raw.wav'
     x, sr = sf.read(raw)
     if x.ndim > 1:
         x = x.mean(1)
-    words = whisper.transcribe(raw, cfg['whisper'])
-    t = cfg['trim']
-    start, end, info = trim.find_cut(x, sr, words, cfg['tts']['guard_words'], t['pre_roll'], t['post_roll'])
-    y = trim.cut(x, sr, start, end, t['fade'])
-    sf.write(nd / 'audio.wav', y, sr, subtype='PCM_16')
-    dur = len(y) / sr
-    # 잘라 낸 audio.wav로 whisper를 다시 돌린다: 시각이 audio.wav 기준이 되고, 가드가 남았는지도 확인된다.
-    rel = [[round(a, 3), round(min(b, dur), 3), w] for a, b, w in whisper.transcribe(nd / 'audio.wav', cfg['whisper'])]
-    g = cfg['tts']['guard_words']
-    if rel and (trim._is_guard(rel[0][2], g) or trim._is_guard(rel[-1][2], g)):
-        info['warn'].append('잘라 낸 뒤에도 가드 단어가 남아 있음 (확인 필요)')
+    t, guard = cfg['trim'], cfg['tts']['guard_words']
+    c = trim.Cutter(x, sr, t['pre_roll'], t['post_roll'])
+    start, end, st = trim.find_cut(c, whisper.transcribe(raw, cfg['whisper']), guard)
+    notes: list[str] = []
+    for attempt in range(3):
+        y = trim.cut(x, sr, start, end, t['fade'])
+        sf.write(nd / 'audio.wav', y, sr, subtype='PCM_16')
+        dur = len(y) / sr
+        rel = [[round(a, 3), round(min(b, dur), 3), w] for a, b, w in whisper.transcribe(nd / 'audio.wav', cfg['whisper'])]
+        if attempt == 2:
+            break
+        start, end, changed = trim.refine(c, start, end, rel, guard, st)
+        if not changed:
+            break
+        notes.append('확인 단계에서 남은 가드를 찾아 다시 자름')
+
+    issues: list[str] = []
+    k, m = trim.guard_span(rel, guard)
+    if k or m < len(rel):
+        issues.append('잘라 낸 뒤에도 가드 단어가 남아 있음')
+    for side, name in (('head_pause', '앞'), ('tail_pause', '뒤')):
+        if st[side] is None:
+            issues.append(f'{name} 가드를 찾지 못함')
+        elif st[side] == 'micro':
+            notes.append(f'{name} 가드와 본문 사이 쉼이 짧아 무음 지점에서 바로 자름')
+        elif st[side] == 'dip':
+            issues.append(f'{name} 가드와 본문 사이에 쉼이 없어 소리 골에서 자름')
     pron = (nd / 'pronunciation.txt').read_text(encoding='utf-8').split()
     if rel and pron:
         if not trim.edge_matches(pron[0], rel[0][2]):
-            info['warn'].append(f'첫 단어 불일치: 대본 "{pron[0]}" / 음성 "{rel[0][2]}" (본문이 잘렸을 수 있음)')
+            issues.append(f'첫 단어 불일치: 대본 "{pron[0]}" / 음성 "{rel[0][2]}"')
         if not trim.edge_matches(pron[-1], rel[-1][2]):
-            info['warn'].append(f'끝 단어 불일치: 대본 "{pron[-1]}" / 음성 "{rel[-1][2]}" (본문이 잘렸을 수 있음)')
+            issues.append(f'끝 단어 불일치: 대본 "{pron[-1]}" / 음성 "{rel[-1][2]}"')
+
     head_json = json.dumps({'audio': 'audio.wav', 'duration': round(dur, 3), 'raw_cut': [round(start, 3), round(end, 3)]}, ensure_ascii=False)
     body_json = ',\n'.join('  ' + json.dumps(w, ensure_ascii=False) for w in rel)
     (nd / 'whisper.json').write_text(head_json[:-1] + ', "words": [\n' + body_json + '\n]}\n', encoding='utf-8')
-    return {'raw': len(x) / sr, 'dur': dur, 'start': start, 'end': end, 'warn': info['warn'],
-            'head': ' '.join(w[2] for w in info['head']), 'tail': ' '.join(w[2] for w in info['tail']),
+    return {'raw': len(x) / sr, 'dur': dur, 'start': start, 'end': end, 'issues': issues, 'notes': notes,
             'first': rel[0][2] if rel else '', 'last': rel[-1][2] if rel else ''}
 
 
@@ -111,18 +129,20 @@ def main():
                 print(f'  TTS {time.time() - t0:.0f}s', flush=True)
             t0 = time.time()
             r = process_audio(nd, cfg)
-            if not any('쉼이 없어' in w for w in r['warn']) or attempt == retries:
+            if not r['issues'] or attempt == retries:
                 break
-            print(f'  가드와 본문 사이에 쉼이 없음 → TTS 다시 생성', flush=True)
+            print(f'  문제 발견 ({"; ".join(r["issues"])}) → TTS 다시 생성', flush=True)
         r['attempts'] = attempt + 1
         st.set(audio, src=src, gen=file_sha(audio))
         st.save()
         total += r['dur']
         line = (f'- {sid}: {r["raw"]:.2f}s → {r["dur"]:.2f}s (원본 {r["start"]:.2f}–{r["end"]:.2f}s 사용) '
-                f'| 가드 앞 "{r["head"]}" 뒤 "{r["tail"]}" | 첫 단어 "{r["first"]}" 끝 단어 "{r["last"]}"'
+                f'| 첫 단어 "{r["first"]}" 끝 단어 "{r["last"]}"'
                 + (f' | TTS {r["attempts"]}회' if r['attempts'] > 1 else ''))
-        for w in r['warn']:
-            line += f'\n  - ⚠️ {w}'
+        for w in r['notes']:
+            line += f'\n  - {w}'
+        for w in r['issues']:
+            line += f'\n  - ⚠️ {w} (확인 필요)'
         print(line + f'  (whisper+자르기 {time.time() - t0:.0f}s)')
         report.append(line)
     if report:
