@@ -9,7 +9,13 @@
       "보이스가드"
     ],
     "wrap": "... {text} ...",
-    "retries": 2
+    "retries": 2,
+    "server_python": "~/miniconda3/envs/qwen3-tts/bin/python"
+  },
+  "breath": {
+    "long": 22,
+    "piece": 18,
+    "short": 7
   },
   "trim": {
     "pre_roll": 0.03,

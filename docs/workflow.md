@@ -6,7 +6,9 @@
 
 ## 순서
 1. [사람] main에서 `npm run new -- <id>`, 그다음 `script.md`를 쓴다.
-2. [스크립트] `npm run prep` → `npm run tts` → [사람] 듣기 → `npm run subs`
+2. [스크립트] `npm run prep` → [사람] 쉼표 확인 → `npm run tts` → [사람] 듣기 → `npm run subs`
+   - prep이 긴 문장에 호흡 쉼표를 넣고 자리를 보여 준다. 어색하면 `production/<sec>/narration/pronunciation.txt`에서 고친다 (자막에는 나오지 않는다)
+   - TTS 서버는 tts가 켜고 끈다
    - 고칠 곳이 들리면 `script.md`나 `pronunciation.tsv`를 고치고 `npm run tts -- <sec>`
    - 결과와 경고는 `production/report.md`, 설정은 `pipeline.json` (처음 한 번은 `npm run setup`)
 3. [리더] **기획.** `script.md`와 섹션마다 `production/<sec>/narration/words.md`를 읽고 `production/episode.md`를 채운다. → [사람] 태그와 ★ 확인

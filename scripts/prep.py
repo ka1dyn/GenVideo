@@ -5,10 +5,11 @@
   npm run prep -- --no-claude        # Haiku를 부르지 않음 (발음은 hangulize, 자막은 subs의 규칙 분할)
 
 생성: production/sections.json, production/<sec>/narration/{script.txt, pronunciation.txt, lines.txt}
-Haiku(claude -p)가 하는 일 두 가지:
+Haiku(claude -p)가 하는 일 세 가지:
   1. 사전에 없는 영어 단어의 발음 → pronunciation.tsv 맨 아래에 `# auto`를 달아 추가 (틀리면 고치고 # auto를 지운다)
   2. 자막 줄바꿈과 **강조** → lines.txt (글자가 대본과 다르면 버리고, subs가 규칙으로 나눈다)
-Haiku 결과는 입력(섹션 글, 프롬프트)이 바뀔 때만 다시 만든다. 사람이 고친 lines.txt는 보존한다.
+  3. 긴 문장에 호흡 쉼표 → pronunciation.txt (쉼표 말고 글자가 바뀌면 버린다). 넣은 자리는 터미널과 리포트에 보여 준다
+Haiku 결과는 입력(섹션 글, 프롬프트)이 바뀔 때만 다시 만든다. 사람이 고친 lines.txt와 pronunciation.txt는 보존한다.
 """
 import datetime
 import json
@@ -18,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import claude, dictionary, lines  # noqa: E402
+from lib import breath, claude, dictionary, lines  # noqa: E402
 from lib.cache import State  # noqa: E402
 from lib.common import Episode, base_args, load_config, parse_script, sha, update_report  # noqa: E402
 from lib.text_processor import process_txt  # noqa: E402
@@ -32,6 +33,8 @@ PRON_SCHEMA = {'type': 'object', 'required': ['items'], 'properties': {'items': 
     'properties': {'word': {'type': 'string'}, 'reading': {'type': 'string'}}}}}}
 LINES_SCHEMA = {'type': 'object', 'required': ['lines'],
                 'properties': {'lines': {'type': 'array', 'items': {'type': 'string'}}}}
+
+BREATH_SCHEMA = {'type': 'object', 'required': ['items'], 'properties': {'items': {'type': 'array', 'items': {'type': 'string'}}}}
 
 
 def fill_pronunciations(ep: Episode, sections: list[dict], d: dict, cfg: dict) -> list[str]:
@@ -85,13 +88,48 @@ def ask_lines(text: str, cfg: dict, sc: dict) -> tuple[str | None, str]:
     return None, f'Haiku 결과 검증 실패 2회 ({why})'
 
 
+def ask_breath(pron: str, cfg: dict, bc: dict) -> tuple[str | None, str]:
+    """발음 텍스트의 긴 구간에 호흡 쉼표를 넣는다. 정한 횟수를 못 채우면 한 번 더 묻고 나은 쪽을 쓴다. 반환: (결과 또는 None, 메모)."""
+    words = pron.split()
+    todo = breath.long_spans(words, bc)
+    if not todo:
+        return pron, '긴 문장 없음'
+    ask = json.dumps([{'text': ' '.join(words[a:b]), 'breaths': str(n) if n else '0~1'} for a, b, n in todo], ensure_ascii=False, indent=1)
+    best: dict[int, list[str]] = {}
+    note = ''
+    for _ in range(2):
+        res, note = claude.ask('breath-commas', ask, BREATH_SCHEMA, cfg)
+        if res is None:
+            break
+        if len(res['items']) != len(todo):
+            note = 'Haiku가 구간 개수를 바꿈'
+            continue
+        for (a, b, n), got in zip(todo, res['items']):
+            m = breath.merge(words[a:b], got, bc['short'])
+            if m is None:
+                note = 'Haiku가 쉼표 말고 다른 글자를 바꿈'
+                continue
+            added = sum(x != y for x, y in zip(m, words[a:b]))
+            old = best.get(a)
+            # 정한 횟수에 더 가까운 답을 남긴다
+            if added <= max(n, 1) and (old is None or added > sum(x != y for x, y in zip(old, words[a:b]))):
+                best[a] = m
+        if all(a in best and sum(x != y for x, y in zip(best[a], words[a:b])) >= n for a, b, n in todo):
+            break
+    if not best:
+        return None, note
+    for a, b, _ in todo:
+        words[a:b] = best.get(a, words[a:b])
+    return ' '.join(words), note
+
+
 def main():
     ap = base_args(__doc__)
     ap.add_argument('--no-claude', action='store_true', help='Haiku를 부르지 않음')
     a = ap.parse_args()
     ep, cfg = Episode(a.root), load_config()
     ccfg = None if a.no_claude else cfg.get('claude', {})
-    sc = cfg['subtitles']
+    sc, bc = cfg['subtitles'], cfg['breath']
     if not ep.script.exists():
         raise SystemExit(f'{ep.script} 가 없습니다')
     sections = parse_script(ep.script.read_text(encoding='utf-8'))
@@ -121,15 +159,33 @@ def main():
         s['lines_plan'] = st.plan(p, s['lines_src'])
         if s['lines_plan'] == 'generate' and ccfg is not None:
             todo[s['id']] = s['text']
+
+    # 3. 호흡 쉼표: 발음 텍스트를 다시 만들어야 하는 섹션만
+    breath_src = sha(claude.prompt_sha('breath-commas') + json.dumps(bc) + str(cfg.get('claude', {}).get('model')))
+    ask_b = {}
+    for s in sections:
+        p = ep.narration(s['id']) / 'pronunciation.txt'
+        s['pron'] = process_txt(dictionary.apply(s['text'], d)).strip()
+        s['pron_src'] = sha(s['text'] + dict_h + TP_VERSION + breath_src)
+        s['pron_plan'] = st.plan(p, s['pron_src'])
+        if s['pron_plan'] == 'generate' and ccfg is not None:
+            ask_b[s['id']] = s['pron']
     with ThreadPoolExecutor(max_workers=4) as pool:
-        answers = dict(zip(todo, pool.map(lambda t: ask_lines(t, ccfg, sc), todo.values())))
+        fl = pool.map(lambda t: ask_lines(t, ccfg, sc), todo.values())
+        fb = pool.map(lambda t: ask_breath(t, ccfg, bc), ask_b.values())
+        answers, breaths = dict(zip(todo, fl)), dict(zip(ask_b, fb))
 
     for s in sections:
         nd = ep.narration(s['id'])
         nd.mkdir(parents=True, exist_ok=True)
         (nd / 'script.txt').write_text(s['text'] + '\n', encoding='utf-8')
-        pron = process_txt(dictionary.apply(s['text'], d)).strip() + '\n'
-        res = st.write_generated(nd / 'pronunciation.txt', pron, sha(s['text'] + dict_h + TP_VERSION))
+        pron_lines: list[str] = []
+        res = s['pron_plan']
+        if res == 'generate':
+            got, note = breaths.get(s['id'], (None, '--no-claude'))
+            # 쉼표를 못 넣었으면 src를 다르게 남겨 다음 prep에서 다시 묻는다
+            res = st.write_generated(nd / 'pronunciation.txt', (got or s['pron']) + '\n', s['pron_src'] + ('' if got else '-plain'))
+            pron_lines = breath.describe(s['pron'], got, bc) if got else [f'⚠️ 호흡 쉼표를 넣지 못함: {note}']
         line = f'- {s["id"]}: pronunciation.txt {res}'
         if res == 'conflict':
             line += ' ⚠️ 사람이 고친 파일인데 원문도 바뀜. 덮어쓰지 않음 (파일을 지우면 다시 생성)'
@@ -150,8 +206,10 @@ def main():
             line += ' | ⚠️ lines.txt conflict: 사람이 고친 파일인데 원문도 바뀜. 덮어쓰지 않음 (파일을 지우면 다시 생성)'
         else:
             line += f' | lines.txt {plan}'
+        line += ''.join(f'\n  - {x}' for x in pron_lines)
         report.append(line)
         print(line)
+    print('\n쉼표(⌄)가 어색하면 production/<sec>/narration/pronunciation.txt에서 고친다. 고친 파일은 prep이 덮어쓰지 않는다.')
     if msgs:
         report += [''] + msgs
     st.save()
