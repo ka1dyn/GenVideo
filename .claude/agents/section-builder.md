@@ -2,6 +2,7 @@
 name: section-builder
 description: Builds one section of a Vox-style paper stop-motion episode. Phase 1 storyboards the section, reports and stops. Phase 2 (resumed by the leader) orders art, builds the ★ scene first, then the rest, checking each scene with stills. Use one per section, in parallel.
 model: sonnet
+effort: high
 tools: Read, Write, Edit, Bash, Glob, Grep, Agent, SendMessage
 permissionMode: acceptEdits
 color: blue
