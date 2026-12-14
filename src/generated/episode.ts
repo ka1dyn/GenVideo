@@ -4,4 +4,8 @@
  */
 
 /** 섹션 id → 왼쪽 위 태그 글 */
-export const EPISODE: Record<string, {tag: string}> = {};
+export const EPISODE: Record<string, {tag: string}> = {
+  "intro": {tag: "그럴듯한 거짓말"},
+  "body1": {tag: "왜 지어낼까"},
+  "outro": {tag: "어떻게 막을까"},
+};
