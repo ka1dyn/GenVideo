@@ -8,7 +8,7 @@
   raw.wav       TTS 원본, 가드 포함 (git 무시)
   audio.wav     가드를 잘라 낸 말소리만 (여백 없음)
   whisper.json  audio.wav 기준 단어 시각
-TTS 서버(pipeline.json의 tts.url)가 켜져 있어야 한다.
+TTS 서버(tts/server.py)는 필요할 때 켜고 끝나면 끈다. 이미 켜진 서버(tts.url, 노트북)가 있으면 그것을 쓰고 끄지 않는다.
 섹션이 끝날 때마다 저장하므로, 중간에 멈춰도 다시 실행하면 남은 섹션부터 이어 간다.
 """
 import json
@@ -21,7 +21,7 @@ from pathlib import Path
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import progress, trim, whisper  # noqa: E402
+from lib import progress, trim, tts_server, whisper  # noqa: E402
 from lib.cache import State  # noqa: E402
 from lib.common import Episode, base_args, file_sha, load_config, sha, update_report  # noqa: E402
 
@@ -29,14 +29,18 @@ from lib.common import Episode, base_args, file_sha, load_config, sha, update_re
 # 정상일 때 글자당 걸린 시간(초). 218~258자 섹션 8번 측정: 93~177초
 SEC_PER_CHAR = (0.4, 0.7)
 SLOW_HINT = ('  ⚠️ 평소보다 훨씬 오래 걸립니다 ({limit} 넘음). 서버 메모리가 부족하거나 생성이 끝나지 않는 것일 수 있습니다.\n'
-             '     Ctrl+C로 멈추고 노트북 커널을 재시작한 뒤 다시 실행하세요. 끝난 섹션은 건너뜁니다.')
+             '     {how}. 끝난 섹션은 건너뜁니다.')
+
+
+def restart_hint(own: bool) -> str:
+    return 'Ctrl+C로 멈추고 다시 실행하세요' if own else 'Ctrl+C로 멈추고, 따로 켠 서버(노트북 커널)를 재시작한 뒤 다시 실행하세요'
 
 
 class ServerWatch:
     """서버 쪽 상태를 진행 줄에 보여 주고, 생성이 너무 길어지면 한 번 경고한다."""
 
-    def __init__(self, job, chars: int):
-        self.job, self.chars = job, chars
+    def __init__(self, job, chars: int, own: bool):
+        self.job, self.chars, self.own = job, chars, own
         self.started: float | None = None
         self.warned = False
         self.step = None
@@ -54,24 +58,24 @@ class ServerWatch:
         spent, limit = now - self.started, max(180, self.chars * SEC_PER_CHAR[1] * 2)
         if spent > limit and not self.warned and self.step:
             self.warned = True
-            self.step.note(SLOW_HINT.format(limit=progress.clock(limit)))
+            self.step.note(SLOW_HINT.format(limit=progress.clock(limit), how=restart_hint(self.own)))
         lo, hi = (progress.clock(self.chars * x) for x in SEC_PER_CHAR)
         return f'서버가 생성 중, 보통 {lo}~{hi}'
 
 
-def synthesize(client, text: str, cfg: dict, out: Path, label: str):
+def synthesize(client, text: str, cfg: dict, out: Path, label: str, own: bool):
     text = text.strip()
     if not text.endswith(('.', '!', '?')):
         text += '.'
     # 레거시와 같이 "... 본문 ..."으로 감싼다: 서버가 붙이는 "보이스 가드,"와 본문 사이에 쉼이 생긴다.
     job = client.submit(text=cfg.get('wrap', '{text}').format(text=text), lang=cfg['language'], api_name=cfg['api'])
-    watch = ServerWatch(job, len(text))
+    watch = ServerWatch(job, len(text), own)
     with progress.step(label, watch) as s:
         watch.step = s
         try:
             res = job.result()
         except Exception as e:  # noqa: BLE001
-            raise SystemExit(f'TTS 서버에서 오류가 났습니다. 노트북의 출력을 확인하세요: {str(e) or type(e).__name__}')
+            raise SystemExit(f'TTS 서버에서 오류가 났습니다 ({str(e) or type(e).__name__}). 기록: {tts_server.LOG if own else "따로 켠 서버(노트북)의 출력"}')
         save_result(res, out)
         s.result = f'{sf.info(out).duration:.1f}초 음성 (가드 포함)'
 
@@ -173,29 +177,41 @@ def main():
         return
     print(f'섹션 {len(todo)}개 {"다시 자르기" if a.retrim else "만들기"}: {", ".join(todo)}' + (f'  |  {note}' if note else ''), flush=True)
 
-    client = None
-    if not a.retrim:
-        with progress.step(f'TTS 서버 연결 ({cfg["tts"]["url"]})'):
+    server = tts_server.Server(cfg['tts'])
+    try:
+        client = None
+        if not a.retrim:
+            server.start()
             from gradio_client import Client
-            try:
-                client = Client(cfg['tts']['url'], verbose=False)
-            except Exception as e:  # noqa: BLE001
-                raise SystemExit(f'TTS 서버에 연결할 수 없습니다 ({cfg["tts"]["url"]}). 노트북에서 서버를 켜세요: {e}')
+            client = Client(cfg['tts']['url'], verbose=False)
+        make(ep, cfg, st, todo, a.retrim, client, server, source)
+    except KeyboardInterrupt:
+        own = server.own
+        print('\n멈춤. 끝난 섹션은 저장됐고, 다시 실행하면 남은 섹션부터 이어 갑니다.')
+        server.stop()
+        if client and not own:
+            print('음성 생성 중이었다면 따로 켠 서버는 그 요청을 계속 처리합니다. 바로 다시 하려면 노트북 커널을 재시작하세요.')
+        sys.stdout.flush()
+        os._exit(130)  # gradio 클라이언트 스레드가 응답을 기다리며 종료를 막는다
+    finally:
+        server.stop()
 
+
+def make(ep: Episode, cfg: dict, st: State, todo: list[str], retrim: bool, client, server, source):
     report, warned, t_all = [], [], time.monotonic()
     for i, sid in enumerate(todo, 1):
         nd = ep.narration(sid)
         audio, raw, src = nd / 'audio.wav', nd / 'raw.wav', source(sid)
         chars = len((nd / 'pronunciation.txt').read_text(encoding='utf-8').strip())
         print(f'\n[{i}/{len(todo)}] {sid}  {chars}자', flush=True)
-        if not a.retrim and raw.exists():
+        if not retrim and raw.exists():
             made = time.strftime('%m-%d %H:%M', time.localtime(raw.stat().st_mtime))
             print(f'  · 지금 있는 raw.wav는 {made}에 만든 예전 파일. 새 음성이 나오면 바뀐다', flush=True)
-        retries = 0 if a.retrim else cfg['tts'].get('retries', 0)
+        retries = 0 if retrim else cfg['tts'].get('retries', 0)
         for attempt in range(retries + 1):
-            if not a.retrim:
+            if not retrim:
                 synthesize(client, (nd / 'pronunciation.txt').read_text(encoding='utf-8'), cfg['tts'], raw,
-                           'TTS: 음성 생성' + (f' (재시도 {attempt}/{retries})' if attempt else ''))
+                           'TTS: 음성 생성' + (f' (재시도 {attempt}/{retries})' if attempt else ''), server.own)
             r = process_audio(nd, cfg)
             if not r['issues'] or attempt == retries:
                 break
@@ -223,9 +239,4 @@ def main():
 
 
 if __name__ == '__main__':
-    try:
-        main()
-    except KeyboardInterrupt:
-        print('\n멈춤. 끝난 섹션은 저장됐고, 다시 실행하면 남은 섹션부터 이어 갑니다.\n'
-              '음성 생성 중이었다면 서버는 그 요청을 계속 처리합니다. 바로 다시 하려면 노트북 커널을 재시작하세요.', flush=True)
-        os._exit(130)  # gradio 클라이언트 스레드가 응답을 기다리며 종료를 막는다
+    main()
