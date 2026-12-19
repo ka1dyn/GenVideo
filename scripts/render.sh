@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 최종 렌더 + 확인. 한 단계라도 실패하면 멈춘다.
 #
-#   npm run render                 # out/<에피소드 id>.mp4 (브랜치 episode/<id>에서 id를 읽음, 아니면 out/video.mp4)
+#   npm run render                 # out/<에피소드 id>/<에피소드 id>.mp4 (id는 브랜치 episode/<id>에서, scripts/lib/episode-id.mjs)
 #   npm run render -- out/test.mp4
 #
 # --concurrency=1: 탭을 여러 개 쓰면 일부 Chrome 빌드에서 프레임이 타일처럼 깨지는 문제가 있어 한 탭으로만 그린다.
@@ -9,15 +9,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
-ID=${BRANCH#episode/}
-[[ "$BRANCH" == episode/* ]] || ID=video
-OUT=${1:-out/$ID.mp4}
+ID=$(node scripts/lib/episode-id.mjs)
+OUT=${1:-out/$ID/$ID.mp4}
 mkdir -p "$(dirname "$OUT")"
 
-if grep -q "NARRATION: string | null = 'narration.wav'" src/generated/timeline.ts && [[ ! -f public/narration.wav ]]; then
-  # narration.wav는 gitignore라 클론 직후나 정리 뒤에는 없다. 섹션 음성으로 다시 만든다.
-  echo "== public/narration.wav 없음 → npm run subs"
+# timeline.ts가 가리키는 내레이션 (브랜치마다 public/narration/<id>.wav)
+NARR=$(sed -n "s/^export const NARRATION: string | null = '\(.*\)';$/\1/p" src/generated/timeline.ts)
+if [[ -n "$NARR" && ( ! -f "public/$NARR" || "$NARR" != narration/* ) ]]; then
+  # gitignore라 클론 직후나 정리 뒤에는 없다. 섹션 음성으로 다시 만든다.
+  # 예전 subs가 만든 public/narration.wav는 다른 브랜치의 것일 수 있어서 쓰지 않는다.
+  echo "== public/$NARR 없거나 예전 경로 → npm run subs"
   .venv/bin/python scripts/subs.py
 fi
 

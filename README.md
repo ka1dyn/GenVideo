@@ -14,9 +14,10 @@ npm run check       # 타입, 장면 빈틈, 금지 API
 
 ## 흐름
 ```
-npm run new -- <id> → script.md 작성 → npm run prep → npm run tts → npm run subs
+대본을 Claude에게 → npm run new -- <id> <대본> → npm run prep → npm run tts → npm run subs
 → 기획과 장면 제작 (Claude Code) → npm run render
 ```
+결과물은 에피소드마다 `out/<id>/` (영상, stills), 음성은 `public/narration/<id>.wav`.
 역할과 규칙은 `CLAUDE.md`, 자세한 순서는 `docs/workflow.md`에 있습니다.
 
 ## 라이선스 메모

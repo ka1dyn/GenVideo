@@ -9,7 +9,8 @@ out/
 build/
 .cache/
 
-# 섹션 wav를 이어 붙인 결과 (npm run subs로 다시 생성)
+# 섹션 wav를 이어 붙인 결과 (npm run subs로 다시 생성, 에피소드마다 <id>.wav)
+public/narration/
 public/narration.wav
 
 # 로컬 전용 도구

@@ -6,7 +6,7 @@
 //   npm run stills -- body1 --scenes             # 장면마다 가운데 순간을 한 장에 (장면 id 라벨)
 //   npm run stills -- main --sheet 33.5 33.7 34  # 영상 전체 기준 초 (섹션 경계 확인)
 //   npm run stills -- body1 f45                  # 'f'를 붙이면 프레임 번호
-//   npm run stills -- --out out/check body1 2    # 저장 폴더 지정 (기본 out/stills)
+//   npm run stills -- --out out/check body1 2    # 저장 폴더 지정 (기본 out/<에피소드 id>/stills)
 //   npm run stills -- Sheet-Cast 0                # 그 밖의 컴포지션은 id 그대로 (캐릭터 시트 등)
 //
 // 파일 이름: <컴포지션>-<초>s.jpg, 시트는 <대상>-sheet-<처음>-<끝>s.jpg / <대상>-scenes[-n].jpg
@@ -16,11 +16,13 @@ import {getCompositions, openBrowser, renderStill, selectComposition} from '@rem
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {episodeId} from './lib/episode-id.mjs';
 import {loadEpisode} from './load-episode.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2);
-let outDir = path.join(root, 'out', 'stills');
+// 브랜치마다 폴더를 나눈다 (out/은 gitignore라 브랜치를 바꿔도 남는다)
+let outDir = path.join(root, 'out', episodeId(root), 'stills');
 let mode = 'each';
 const rest = [];
 for (let i = 0; i < args.length; i++) {

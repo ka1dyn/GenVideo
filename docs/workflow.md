@@ -5,7 +5,10 @@
 에피소드는 새 세션에서 시작한다. 리더의 대화가 길수록 모든 단계가 비싸진다.
 
 ## 순서
-1. [사람] main에서 `npm run new -- <id>`, 그다음 `script.md`를 쓴다.
+1. [사람] main에 있는 리더에게 대본을 준다 (파일 경로나 붙여 넣은 글). 빈 템플릿부터 쓰려면 `npm run new -- <id>`.
+   - [리더] 대본을 읽고 주제를 줄여 id를 정한다 (영문 소문자, 숫자, -). 붙여 넣은 대본은 저장소 밖 임시 파일에 저장한다.
+   - `npm run new -- <id> <대본 파일>` → 브랜치 이름과 나뉜 섹션을 사람에게 한 줄로 알리고 2번으로 간다. 이름을 바꾸려면 `git branch -m episode/<새 id>`.
+   - 섹션이 생각과 다르게 나뉘면 `script.md`의 `---`를 고친다.
 2. [스크립트] `npm run prep` → [사람] 쉼표 확인 → `npm run tts` → [사람] 듣기 → `npm run subs`
    - prep이 긴 문장에 호흡 쉼표를 넣고 자리를 보여 준다. 어색하면 `production/<sec>/narration/pronunciation.txt`에서 고친다 (자막에는 나오지 않는다)
    - TTS 서버는 tts가 켜고 끈다
@@ -20,7 +23,7 @@
 7. [리더] **합치기.**
    - `npm run check`, `npm run stills -- main --scenes`: 섹션 사이 흐름, 겹침, 빈 화면
    - 섹션 경계마다 `npm run stills -- main --sheet <경계-0.2> <경계+0.2> <경계+0.6>`: 전환과 태그
-   - `npm run render` → [사람] 영상 검수 → 고칠 것은 그 섹션에 `SendMessage`
+   - `npm run render` (`out/<id>/<id>.mp4`, stills는 `out/<id>/stills/`) → [사람] 영상 검수 → 고칠 것은 그 섹션에 `SendMessage`
 8. **마무리.**
    - [리더] 다른 영상에도 쓸 그림을 시트와 함께 제안한다. → [사람] 승인한 것만 main의 `src/shared/<분류>/`로 옮긴다 (시트 포함, 옮긴 뒤 `npm run check`).
    - `pronunciation.tsv`의 `# auto` 줄을 확인해 main에 반영한다.

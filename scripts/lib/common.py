@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -81,6 +82,23 @@ class Episode:
 
     def rel(self, p: Path) -> str:
         return str(p.relative_to(self.root))
+
+    @property
+    def id(self) -> str:
+        """에피소드 id: 브랜치 episode/<id>의 <id>, 아니면 브랜치 이름('/'는 '-'). out/<id>/, public/narration/<id>.wav에 쓴다."""
+        return episode_id(self.root)
+
+
+def episode_id(root: Path = REPO) -> str:
+    """scripts/lib/episode-id.mjs, render.sh와 같은 규칙."""
+    try:
+        br = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd=root,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        br = ''
+    if not br or br == 'HEAD':
+        return 'video'
+    return br.removeprefix('episode/').replace('/', '-')
 
 
 # ---------------------------------------------------------------- report

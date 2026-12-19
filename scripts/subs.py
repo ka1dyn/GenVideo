@@ -4,7 +4,7 @@
   npm run subs -- --root <에피소드 루트>
 
 입력: production/<sec>/narration/{script.txt, audio.wav, whisper.json, lines.txt(있으면)}
-생성: public/narration.wav, src/generated/{timeline,sections}.ts, 없는 src/sections/<sec>/ (_template에서),
+생성: public/narration/<에피소드 id>.wav, src/generated/{timeline,sections}.ts, 없는 src/sections/<sec>/ (_template에서),
       production/<sec>/narration/words.md, production/report.md (## subs)
 
 시간: 섹션 기준 초. 섹션은 말소리가 시작하기 `section_lead`초 전에 시작한다(첫 섹션은 0초, 말소리는 lead_in초부터).
@@ -100,7 +100,7 @@ def ts_str(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)
 
 
-def write_timeline(path: Path, sections: list[dict]):
+def write_timeline(path: Path, sections: list[dict], narration: str):
     out = [
         '/**',
         ' * 자동 생성 파일: scripts/subs.py가 덮어쓴다. 직접 수정하지 않는다.',
@@ -109,7 +109,7 @@ def write_timeline(path: Path, sections: list[dict]):
         "import type {SectionTiming, SubCue} from '../types';",
         '',
         '/** public/ 안의 이어 붙인 내레이션 파일, 없으면 null */',
-        "export const NARRATION: string | null = 'narration.wav';",
+        f"export const NARRATION: string | null = '{narration}';",
         '',
         '/** 재생 순서대로 */',
         'export const SECTIONS: SectionTiming[] = [',
@@ -212,11 +212,13 @@ def main():
         s['len'] = r2((secs[n + 1]['a'] if n + 1 < len(secs) else total) - s['a'])
         s['speech_at'] = s['speech_global'] - s['a']  # 섹션 안에서 말소리가 시작하는 초
 
-    pub = ep.root / 'public' / 'narration.wav'
+    # 브랜치마다 자기 파일을 가리킨다 (gitignore라 브랜치를 바꿔도 남으므로 이름으로 나눈다)
+    narration = f'narration/{ep.id}.wav'
+    pub = ep.root / 'public' / narration
     pub.parent.mkdir(parents=True, exist_ok=True)
     sf.write(pub, np.concatenate(parts), sr, subtype='PCM_16')
 
-    report = [f'전체 {total:.2f}초 (시작 여백 {pad["lead_in"]}초, 끝 여백 {pad["tail"]}초) → public/narration.wav', '']
+    report = [f'전체 {total:.2f}초 (시작 여백 {pad["lead_in"]}초, 끝 여백 {pad["tail"]}초) → public/{narration}', '']
     for s in secs:
         res = build_cues(s, cfg, to_pron)
         s.update(res)
@@ -236,7 +238,7 @@ def main():
         print(line)
         report.append(line)
 
-    write_timeline(ep.root / 'src' / 'generated' / 'timeline.ts', secs)
+    write_timeline(ep.root / 'src' / 'generated' / 'timeline.ts', secs, narration)
     ids = [s['id'] for s in secs]
     made = ensure_section_dirs(ep.root, ids)
     write_sections(ep.root / 'src' / 'generated' / 'sections.ts', ep.root, ids)
