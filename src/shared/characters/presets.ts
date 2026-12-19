@@ -1,5 +1,40 @@
 import {C} from '../../tokens';
-import type {BodyProps, FaceProps, Look, Mouth} from './Person';
+import type {BodyProps, Build, FaceProps, Look, Mouth} from './Person';
+
+/** 채널 그림체: 울퉁불퉁한 감자 머리, 가운데로 몰린 점 눈, 빗금 볼, 막대 팔다리. 브랜드 캐릭터와 엑스트라가 같이 쓴다 */
+const POTATO: Build = {
+  headW: 66,
+  headH: 74,
+  headShape: 'potato',
+  ears: false,
+  neck: 10,
+  shoulder: 32,
+  hem: 36,
+  torsoH: 92,
+  torsoShape: 'box',
+  upper: 60,
+  fore: 56,
+  armW: 9,
+  legH: 118,
+  legW: 9,
+  hip: 11,
+  hand: 6,
+  foot: 14,
+  pins: 'none',
+  eyeStyle: 'dot',
+  eyeGap: 14,
+  eyeY: 4,
+  eyeSize: 5.2,
+  lid: 0,
+  brows: 'line',
+  nose: 'none',
+  mouthY: 30,
+  mouthSize: 0.6,
+  cheeks: 'hatch',
+  stick: C.ink,
+  line: 0,
+  sticker: false,
+};
 
 /**
  * 브랜드 캐릭터 2명 (채널 고정). 생김새는 장면에서 바꾸지 않는다. 나와야 하는 장면이 정해져 있지는 않다.
@@ -8,33 +43,33 @@ import type {BodyProps, FaceProps, Look, Mouth} from './Person';
  */
 export const CAST = {
   man: {
+    build: POTATO,
     skin: C.skin,
     skinShade: C.skinShade,
     hair: C.hairDark,
-    hairStyle: 'side',
-    top: C.navy,
-    topDark: C.navyDark,
-    outfit: 'sweater',
+    hairStyle: 'tuft',
+    outfit: 'tee',
+    top: C.white,
+    topDark: C.grayLight,
     inner: C.white,
-    pants: C.slate,
-    shoes: C.shoeBrown,
-    glasses: true,
-    shoulder: 68,
+    pants: C.ink,
+    shoes: C.red,
   },
   woman: {
+    build: POTATO,
     skin: C.skin,
     skinShade: C.skinShade,
     hair: C.hairBrown,
-    hairStyle: 'bob',
-    top: C.mustard,
-    topDark: C.mustardDark,
-    outfit: 'cardigan',
-    inner: C.white,
-    pants: C.denim,
-    shoes: C.shoeRed,
+    hairStyle: 'pigtails',
     clip: C.red,
-    lashes: true,
-    shoulder: 62,
+    outfit: 'tee',
+    top: C.white,
+    topDark: C.grayLight,
+    stripes: C.red,
+    inner: C.white,
+    pants: C.navy,
+    bottom: 'skirt',
+    shoes: C.ink2,
   },
 } satisfies Record<string, Look>;
 export type CastName = keyof typeof CAST;
@@ -51,10 +86,15 @@ export const FACE = {
   serious: {eyes: 'open', mouth: 'flat', browTilt: -13},
   sad: {eyes: 'open', mouth: 'frown', browTilt: 16, gaze: [0, 0.8]},
   smug: {eyes: 'half', mouth: 'smirk', browR: 5},
+  blank: {eyes: 'blank', mouth: 'flat', brow: 3},
+  awkward: {eyes: 'open', mouth: 'teeth', browTilt: 12, sweat: 1},
+  panic: {eyes: 'wide', mouth: 'scream', brow: 8, browTilt: 14, sweat: 1},
+  pleased: {eyes: 'happy', mouth: 'cat', blush: 1},
+  effort: {eyes: 'squint', mouth: 'teeth', browTilt: -12},
 } satisfies Record<string, FaceProps>;
 export type FaceName = keyof typeof FACE;
 
-/** 준비된 포즈. 다른 포즈는 각도로 만든다. 각도는 Person의 armR/elbowR 설명 참고. 손 위치를 직접 정하려면 reach(). */
+/** 준비된 포즈. 다른 포즈는 각도로 만든다. 각도는 Person의 armR/elbowR 설명 참고. 손 위치를 직접 정하려면 reach(look, ...). */
 export const POSE = {
   idle: {armL: 9, armR: 9, elbowL: 12, elbowR: 12},
   wave: {armL: 6, elbowL: 8, armR: 130, elbowR: -50},
@@ -68,36 +108,6 @@ export const POSE = {
   cheer: {armL: 155, armR: 155, elbowL: -10, elbowR: -10, handL: 'fist', handR: 'fist'},
 } satisfies Record<string, BodyProps>;
 export type PoseName = keyof typeof POSE;
-
-// ---------------------------------------------------------------- 손 위치로 포즈 잡기
-
-const SHOULDER_Y = -384;
-const UPPER = 98;
-const REACH = 98;
-
-/**
- * 손이 target(Person 기준 좌표, 발 사이 바닥이 원점)에 오도록 팔 각도를 계산한다.
- * bend: 1이면 팔꿈치가 바깥·아래로, -1이면 반대로 접힌다.
- * 사용: <Person {...reach('R', [x, y])} />
- */
-export const reach = (side: 'L' | 'R', target: [number, number], bend: 1 | -1 = 1, shoulder = 68): BodyProps => {
-  const sx = shoulder - 6;
-  // 왼팔은 좌우를 뒤집어 오른팔처럼 계산한다
-  const tx = side === 'R' ? target[0] : -target[0];
-  const dx = tx - sx;
-  const dy = target[1] - SHOULDER_Y;
-  const d = Math.min(UPPER + REACH - 1, Math.max(Math.abs(UPPER - REACH) + 1, Math.hypot(dx, dy)));
-  const theta = Math.atan2(dx, dy);
-  const phi = Math.acos((UPPER * UPPER + d * d - REACH * REACH) / (2 * UPPER * d));
-  const alpha = theta + bend * phi;
-  const ex = sx + Math.sin(alpha) * UPPER;
-  const ey = SHOULDER_Y + Math.cos(alpha) * UPPER;
-  const beta = Math.atan2(tx - ex, target[1] - ey);
-  let eps = ((alpha - beta) * 180) / Math.PI;
-  eps = ((((eps + 180) % 360) + 360) % 360) - 180;
-  const arm = (alpha * 180) / Math.PI;
-  return side === 'R' ? {armR: arm, elbowR: eps} : {armL: arm, elbowL: eps};
-};
 
 // ---------------------------------------------------------------- 연기 도우미 (장면에서 idx·t를 넣어 쓴다)
 
