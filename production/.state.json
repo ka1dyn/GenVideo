@@ -1,0 +1,86 @@
+{
+ "production/body1/narration/audio.wav": {
+  "gen": "ff2e397a2986",
+  "src": "d470ce7a01f0"
+ },
+ "production/body1/narration/lines.txt": {
+  "gen": "d76b3f98c6a1",
+  "src": "6edcfd00002e"
+ },
+ "production/body1/narration/pronunciation.txt": {
+  "gen": "9ca555529c1b",
+  "src": "b071b17c48b9"
+ },
+ "production/body2/narration/audio.wav": {
+  "gen": "1e64d92acdc8",
+  "src": "4e1bbfd1777b"
+ },
+ "production/body2/narration/lines.txt": {
+  "gen": "073c80ad0c96",
+  "src": "b2980a663a0f"
+ },
+ "production/body2/narration/pronunciation.txt": {
+  "gen": "1c0a3244d677",
+  "src": "09b92aa4c593"
+ },
+ "production/body3/narration/audio.wav": {
+  "gen": "0b3b51fba8bc",
+  "src": "3fb20e370e5f"
+ },
+ "production/body3/narration/lines.txt": {
+  "gen": "ea3d5fdbd34b",
+  "src": "d757cffec24f"
+ },
+ "production/body3/narration/pronunciation.txt": {
+  "gen": "1c84de7e69da",
+  "src": "8cb64b88cd7f"
+ },
+ "production/body4/narration/audio.wav": {
+  "gen": "bf4d7ca5fe22",
+  "src": "0ea12d0ac10c"
+ },
+ "production/body4/narration/lines.txt": {
+  "gen": "7c51f79bdbd7",
+  "src": "dde536a0803f"
+ },
+ "production/body4/narration/pronunciation.txt": {
+  "gen": "4312ca89e30c",
+  "src": "86a0776b0985"
+ },
+ "production/body5/narration/audio.wav": {
+  "gen": "89bbeccd0d1f",
+  "src": "6fd250d3fe67"
+ },
+ "production/body5/narration/lines.txt": {
+  "gen": "997d9162b36e",
+  "src": "a8bd4bf520d3"
+ },
+ "production/body5/narration/pronunciation.txt": {
+  "gen": "357f77470e68",
+  "src": "993b04c16630"
+ },
+ "production/intro/narration/audio.wav": {
+  "gen": "cabab1b34801",
+  "src": "d8d6db6937fa"
+ },
+ "production/intro/narration/lines.txt": {
+  "gen": "39f5c95cbc82",
+  "src": "a22a80a6398e"
+ },
+ "production/intro/narration/pronunciation.txt": {
+  "gen": "9543f20457a0",
+  "src": "f2740ad29110"
+ },
+ "production/outro/narration/audio.wav": {
+  "gen": "7ae53b400fff",
+  "src": "10cbc94a33ca"
+ },
+ "production/outro/narration/lines.txt": {
+  "gen": "83ce71baadc8",
+  "src": "8dd76fded1c7"
+ },
+ "production/outro/narration/pronunciation.txt": {
+  "gen": "c8e9d3d3fe9f",
+  "src": "e6bda91a9eff"
+ }
+}
