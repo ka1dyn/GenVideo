@@ -27,6 +27,7 @@
 8. **마무리.**
    - [리더] 다른 영상에도 쓸 그림을 시트와 함께 제안한다. → [사람] 승인한 것만 main의 `src/shared/<분류>/`로 옮긴다 (시트 포함, 옮긴 뒤 `npm run check`).
    - `pronunciation.tsv`의 `# auto` 줄을 확인해 main에 반영한다.
+   - `npm run cost`: 이 에피소드의 토큰과 비용을 `production/cost.md`로 (역할, 섹션, 시간대, 도구, 에이전트별)
 
 에이전트 id와 결정은 `production/log.md`에 짧게 남긴다. 세션이 바뀌어도 이어 갈 수 있게 하는 기록이고, 섹션은 읽지 않는다.
 

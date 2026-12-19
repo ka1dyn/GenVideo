@@ -24,7 +24,7 @@
 | `production/episode.md`, `production/log.md` | 리더 |
 | `production/<sec>/storyboard.md`, `src/sections/<sec>/` | 그 섹션의 section-builder (★ 장면은 리더도 고친다) |
 | `src/episode/` | 이 에피소드 공용 그림. 주문한 쪽과 그 artist |
-| `src/generated/`, `production/<sec>/narration/`, `production/report.md` | 스크립트. 직접 수정하지 않는다 |
+| `src/generated/`, `production/<sec>/narration/`, `production/report.md`, `production/cost.md` | 스크립트. 직접 수정하지 않는다 |
 
 에이전트는 커밋하지 않는다. 커밋은 사람이 원할 때 리더가 한다.
 

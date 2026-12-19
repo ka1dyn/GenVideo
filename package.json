@@ -15,7 +15,8 @@
     "stills": "node scripts/stills.mjs",
     "check": "node scripts/check.mjs",
     "lib": "node scripts/catalog.mjs",
-    "render": "bash scripts/render.sh"
+    "render": "bash scripts/render.sh",
+    "cost": "python3 scripts/cost.py"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.548",
