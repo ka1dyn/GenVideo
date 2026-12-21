@@ -1,0 +1,74 @@
+{
+ "production/body1/narration/audio.wav": {
+  "gen": "20b305654323",
+  "src": "8f2ecbf09b6e"
+ },
+ "production/body1/narration/lines.txt": {
+  "gen": "ea0713cefb61",
+  "src": "03754b98ee07"
+ },
+ "production/body1/narration/pronunciation.txt": {
+  "gen": "9e64eb7bc946",
+  "src": "84fc29fe3596"
+ },
+ "production/body2/narration/audio.wav": {
+  "gen": "7ec17c501374",
+  "src": "fab113a9d571"
+ },
+ "production/body2/narration/lines.txt": {
+  "gen": "6d06c61b4c4a",
+  "src": "f479e10f0a08"
+ },
+ "production/body2/narration/pronunciation.txt": {
+  "gen": "f238bc4b6b7e",
+  "src": "72aa8c778c90"
+ },
+ "production/body3/narration/audio.wav": {
+  "gen": "eaeb621d7719",
+  "src": "b0d7c27845c7"
+ },
+ "production/body3/narration/lines.txt": {
+  "gen": "6c4e549445a6",
+  "src": "8fb33d533c17"
+ },
+ "production/body3/narration/pronunciation.txt": {
+  "gen": "64271e89a535",
+  "src": "de9017e10beb"
+ },
+ "production/body4/narration/audio.wav": {
+  "gen": "a41c17bbfa2a",
+  "src": "b1f1e9d489fa"
+ },
+ "production/body4/narration/lines.txt": {
+  "gen": "5d4e00dc01f4",
+  "src": "75a28e7a6da2"
+ },
+ "production/body4/narration/pronunciation.txt": {
+  "gen": "a70a5e04048b",
+  "src": "e571c3ecc693"
+ },
+ "production/intro/narration/audio.wav": {
+  "gen": "30494dadd91a",
+  "src": "79b7b9cd2714"
+ },
+ "production/intro/narration/lines.txt": {
+  "gen": "4e60d7de77cb",
+  "src": "f261b71d5ac8"
+ },
+ "production/intro/narration/pronunciation.txt": {
+  "gen": "a8116acda75c",
+  "src": "c1efe8e59b71"
+ },
+ "production/outro/narration/audio.wav": {
+  "gen": "56f1a9d50a06",
+  "src": "df7bb71c6a92"
+ },
+ "production/outro/narration/lines.txt": {
+  "gen": "91e2558b64fc",
+  "src": "fb345ed9591d"
+ },
+ "production/outro/narration/pronunciation.txt": {
+  "gen": "14a38c76ea1c",
+  "src": "d9f6a5be82b9"
+ }
+}
